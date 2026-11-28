@@ -371,8 +371,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                 leading: ClipRRect(
                                   borderRadius: BorderRadius.circular(6),
                                   child: SizedBox(
-                                    width: 71,
-                                    height: 40,
+                                    width: currentSong.isDeviceSong ? 56 : 71,
+                                    height: currentSong.isDeviceSong ? 56 : 40,
                                     child: currentSong.localImagePath != null &&
                                             File(currentSong.localImagePath!)
                                                 .existsSync()
@@ -385,8 +385,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                             errorWidget: (context, url,
                                                     error) =>
                                                 DeviceCoverPlaceholder(
-                                                    width: 71,
-                                                    height: 40,
+                                                    width: currentSong.isDeviceSong ? 56 : 71,
+                                                    height: currentSong.isDeviceSong ? 56 : 40,
                                                     borderRadius: 6,
                                                     logoColor: Theme.of(context)
                                                         .primaryColor),
@@ -494,8 +494,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                       leading: ClipRRect(
                                         borderRadius: BorderRadius.circular(6),
                                         child: SizedBox(
-                                          width: 71,
-                                          height: 40,
+                                          width: song.isDeviceSong ? 56 : 71,
+                                          height: song.isDeviceSong ? 56 : 40,
                                           child: song.localImagePath != null &&
                                                   File(song.localImagePath!)
                                                       .existsSync()
@@ -508,8 +508,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                                   errorWidget: (context, url,
                                                           error) =>
                                                       DeviceCoverPlaceholder(
-                                                          width: 71,
-                                                          height: 40,
+                                                          width: song.isDeviceSong ? 56 : 71,
+                                                          height: song.isDeviceSong ? 56 : 40,
                                                           borderRadius: 6,
                                                           logoColor: Theme.of(
                                                                   context)
@@ -1470,8 +1470,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                     leading: ClipRRect(
                                       borderRadius: BorderRadius.circular(6),
                                       child: SizedBox(
-                                        width: 71,
-                                        height: 40,
+                                        width: song.isDeviceSong ? 56 : 71,
+                                        height: song.isDeviceSong ? 56 : 40,
                                         child: (song.localImagePath != null &&
                                                 File(song.localImagePath!)
                                                     .existsSync())
@@ -1487,8 +1487,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                                 errorWidget:
                                                     (context, url, error) =>
                                                         DeviceCoverPlaceholder(
-                                                  width: 71,
-                                                  height: 40,
+                                                  width: song.isDeviceSong ? 56 : 71,
+                                                  height: song.isDeviceSong ? 56 : 40,
                                                   borderRadius: 6,
                                                   logoColor: Theme.of(context)
                                                       .primaryColor,
@@ -1908,8 +1908,8 @@ class _PlayerPageState extends State<PlayerPage> {
                                   leading: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: SizedBox(
-                                      width: 71,
-                                      height: 40,
+                                      width: song.isDeviceSong ? 56 : 71,
+                                      height: song.isDeviceSong ? 56 : 40,
                                       child: coverWidget,
                                     ),
                                   ),
@@ -2247,7 +2247,8 @@ class _GlowingAlbumCover extends StatelessWidget {
     bool isYoutube = song.coverUrl.contains('ytimg.com') ||
         song.coverUrl.contains('youtube.com');
     // YouTube görsellerini orijinal dikdörtgen formatında (16:9) göstermek için yüksekliği hesaplıyoruz.
-    double height = isYoutube ? (size * 9 / 16) : size;
+    double height =
+        song.isDeviceSong ? size : (isYoutube ? (size * 9 / 16) : size);
 
     // Oynatıcı sayfasında en yüksek çözünürlüğü (1080p/MaxRes) çekmek için URL'i değiştiriyoruz
     String highResUrl = song.coverUrl;

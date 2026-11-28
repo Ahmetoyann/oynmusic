@@ -1835,15 +1835,15 @@ class _AddSongsSheetState extends State<AddSongsSheet> {
                                           ).existsSync())
                                       ? Image.file(
                                           File(song.localImagePath!),
-                                          width: 71,
-                                          height: 40,
+                                          width: song.isDeviceSong ? 56 : 71,
+                                          height: song.isDeviceSong ? 56 : 40,
                                           fit: BoxFit.cover,
                                         )
                                       : (song.coverUrl.isNotEmpty
                                           ? CachedNetworkImage(
                                               imageUrl: song.coverUrl,
-                                              width: 71,
-                                              height: 40,
+                                              width: song.isDeviceSong ? 56 : 71,
+                                              height: song.isDeviceSong ? 56 : 40,
                                               fit: BoxFit.cover,
                                               errorWidget: (
                                                 context,
@@ -1851,16 +1851,16 @@ class _AddSongsSheetState extends State<AddSongsSheet> {
                                                 error,
                                               ) =>
                                                   DeviceCoverPlaceholder(
-                                                width: 71,
-                                                height: 40,
+                                                width: song.isDeviceSong ? 56 : 71,
+                                                height: song.isDeviceSong ? 56 : 40,
                                                 borderRadius: 4,
                                                 logoColor: Theme.of(context)
                                                     .primaryColor,
                                               ),
                                             )
                                           : DeviceCoverPlaceholder(
-                                              width: 71,
-                                              height: 40,
+                                              width: song.isDeviceSong ? 56 : 71,
+                                              height: song.isDeviceSong ? 56 : 40,
                                               borderRadius: 4,
                                               logoColor: Theme.of(context)
                                                   .primaryColor,

@@ -605,6 +605,24 @@ class SongProvider with ChangeNotifier {
 
         final deviceSongs = <Song>[];
         for (final s in songs) {
+          final normalizedDataPath = s.data.replaceAll('\\', '/');
+          final isAppDownloaded = _downloadedSongs.any((downloadedSong) {
+            final downloadedPath =
+                downloadedSong.localPath?.replaceAll('\\', '/');
+            if (downloadedPath != null &&
+                normalizedDataPath == downloadedPath) {
+              return true;
+            }
+
+            return normalizedDataPath.startsWith(
+                    '/storage/emulated/0/Download/OYN_Music/') &&
+                normalizedDataPath.contains(
+                  '${downloadedSong.title} - ${downloadedSong.artist}'
+                      .replaceAll(RegExp(r'[\\/:*?"<>|]'), ''),
+                );
+          });
+          if (isAppDownloaded) continue;
+
           final artworkBytes = await _audioQuery.queryArtwork(
             s.id,
             ArtworkType.AUDIO,

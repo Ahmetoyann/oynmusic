@@ -18,11 +18,9 @@ import 'package:muzik_app/pages/folder_detail_page.dart';
 import 'package:muzik_app/widgets/google_logo_painter.dart';
 import 'package:muzik_app/widgets/custom_bottom_sheet.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
-import 'package:muzik_app/widgets/mini_player.dart';
 import 'package:muzik_app/widgets/custom_app_bar.dart';
 import 'package:muzik_app/pages/settings_page.dart';
 import 'package:muzik_app/custom_icons.dart';
-import 'package:muzik_app/pages/player_page.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:muzik_app/pages/artist_detail_page.dart';
 import 'package:muzik_app/services/audius_service.dart';
@@ -342,37 +340,6 @@ class _ProfilePageState extends State<ProfilePage>
           ),
         ],
       ),
-      bottomNavigationBar: songProvider.currentSong != null
-          ? Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    const Color(0xFF121212).withOpacity(1.0),
-                    const Color(0xFF121212).withOpacity(0.9),
-                    const Color(0xFF121212).withOpacity(0.6),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.5, 0.85, 1.0],
-                ),
-              ),
-              child: SafeArea(
-                bottom: true,
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GestureDetector(
-                      onTap: () => PlayerPage.show(context),
-                      child: const MiniPlayer(),
-                    ),
-                    const SizedBox(height: 2),
-                  ],
-                ),
-              ),
-            )
-          : null,
     );
   }
 
@@ -673,8 +640,8 @@ class _ProfilePageState extends State<ProfilePage>
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: SizedBox(
-                width: 71,
-                height: 40,
+                width: song.isDeviceSong ? 56 : 71,
+                height: song.isDeviceSong ? 56 : 40,
                 child: _buildSingleImage(song),
               ),
             ),
@@ -1901,12 +1868,13 @@ class _ProfilePageState extends State<ProfilePage>
                                         borderRadius: BorderRadius.circular(4),
                                         child: CachedNetworkImage(
                                           imageUrl: song.coverUrl,
-                                          width: 71,
-                                          height: 40,
+                                          width: song.isDeviceSong ? 56 : 71,
+                                          height: song.isDeviceSong ? 56 : 40,
                                           fit: BoxFit.cover,
                                           errorWidget: (context, url, error) =>
                                               _buildCoverPlaceholder(
-                                                  width: 71, height: 40),
+                                                  width: song.isDeviceSong ? 56 : 71,
+                                                  height: song.isDeviceSong ? 56 : 40),
                                         ),
                                       ),
                                       title: Text(
@@ -2193,20 +2161,20 @@ class _ProfilePageState extends State<ProfilePage>
                                                     .existsSync()
                                             ? Image.file(
                                                 File(song.localImagePath!),
-                                                width: 71,
-                                                height: 40,
+                                                width: song.isDeviceSong ? 56 : 71,
+                                                height: song.isDeviceSong ? 56 : 40,
                                                 fit: BoxFit.cover,
                                               )
                                             : CachedNetworkImage(
                                                 imageUrl: song.coverUrl,
-                                                width: 71,
-                                                height: 40,
+                                                width: song.isDeviceSong ? 56 : 71,
+                                                height: song.isDeviceSong ? 56 : 40,
                                                 fit: BoxFit.cover,
                                                 errorWidget:
                                                     (context, url, error) =>
                                                         _buildCoverPlaceholder(
-                                                            width: 71,
-                                                            height: 40),
+                                                            width: song.isDeviceSong ? 56 : 71,
+                                                            height: song.isDeviceSong ? 56 : 40),
                                               ),
                                       ),
                                       title: Text(
@@ -2334,20 +2302,20 @@ class _ProfilePageState extends State<ProfilePage>
                                                         .existsSync()
                                                 ? Image.file(
                                                     File(song.localImagePath!),
-                                                    width: 71,
-                                                    height: 40,
+                                                    width: song.isDeviceSong ? 56 : 71,
+                                                    height: song.isDeviceSong ? 56 : 40,
                                                     fit: BoxFit.cover,
                                                   )
                                                 : CachedNetworkImage(
                                                     imageUrl: song.coverUrl,
-                                                    width: 71,
-                                                    height: 40,
+                                                    width: song.isDeviceSong ? 56 : 71,
+                                                    height: song.isDeviceSong ? 56 : 40,
                                                     fit: BoxFit.cover,
                                                     errorWidget: (context, url,
                                                             error) =>
                                                         _buildCoverPlaceholder(
-                                                            width: 71,
-                                                            height: 40),
+                                                            width: song.isDeviceSong ? 56 : 71,
+                                                            height: song.isDeviceSong ? 56 : 40),
                                                   ),
                                           ),
                                           title: Text(

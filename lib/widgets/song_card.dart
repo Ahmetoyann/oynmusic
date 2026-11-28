@@ -59,7 +59,8 @@ class SongCard extends StatelessWidget {
     final bool isSpotify = song.coverUrl.contains('spotifycdn.com') ||
         song.coverUrl.contains('scdn.co');
     final double coverWidth = isSpotify ? 44.0 : 56.0;
-    final double coverHeight = isSpotify ? 44.0 : 32.0;
+    final double coverHeight =
+        isSpotify ? 44.0 : (song.isDeviceSong ? 56.0 : 32.0);
 
     return Card(
       color:
@@ -155,7 +156,7 @@ class SongCard extends StatelessWidget {
     final bool isSpotify = song.coverUrl.contains('spotifycdn.com') ||
         song.coverUrl.contains('scdn.co');
     final double w = isSpotify ? 44.0 : 56.0;
-    final double h = isSpotify ? 44.0 : 32.0;
+    final double h = isSpotify ? 44.0 : (song.isDeviceSong ? 56.0 : 32.0);
 
     if (song.localImagePath != null &&
         File(song.localImagePath!).existsSync()) {
@@ -348,238 +349,243 @@ class SongCard extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 620),
                       child: Column(
-                    children: [
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: IconButton(
-                            icon: const Icon(Icons.close_rounded,
-                                color: Colors.white, size: 32),
-                            onPressed: () => Navigator.pop(pageContext),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Icon(Icons.playlist_add_check_circle_rounded,
-                          size: 64, color: theme.primaryColor),
-                      const SizedBox(height: 16),
-                      Text(
-                        langProvider.t('add_to_playlist') ?? 'Listeye Ekle',
-                        style: TextStyle(
-                          color: theme.primaryColor,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: theme.primaryColor.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: theme.primaryColor.withOpacity(0.5),
-                                width: 1.5,
+                        children: [
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: IconButton(
+                                icon: const Icon(Icons.close_rounded,
+                                    color: Colors.white, size: 32),
+                                onPressed: () => Navigator.pop(pageContext),
                               ),
                             ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: () {
-                                  Navigator.pop(pageContext);
-                                  showCreatePlaylistBottomSheet(context, song);
-                                },
-                                borderRadius: BorderRadius.circular(16),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                    horizontal: 20,
+                          ),
+                          const SizedBox(height: 8),
+                          Icon(Icons.playlist_add_check_circle_rounded,
+                              size: 64, color: theme.primaryColor),
+                          const SizedBox(height: 16),
+                          Text(
+                            langProvider.t('add_to_playlist') ?? 'Listeye Ekle',
+                            style: TextStyle(
+                              color: theme.primaryColor,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: theme.primaryColor.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: theme.primaryColor.withOpacity(0.5),
+                                    width: 1.5,
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      CustomIcons.svgIcon(
-                                        CustomIcons.addRounded,
-                                        color: Colors.white,
-                                        size: 24,
+                                ),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () {
+                                      Navigator.pop(pageContext);
+                                      showCreatePlaylistBottomSheet(
+                                          context, song);
+                                    },
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                        horizontal: 20,
                                       ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        langProvider.t('create_new_list') ??
-                                            'Yeni Liste Oluştur',
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          CustomIcons.svgIcon(
+                                            CustomIcons.addRounded,
+                                            color: Colors.white,
+                                            size: 24,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Text(
+                                            langProvider.t('create_new_list') ??
+                                                'Yeni Liste Oluştur',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          if (folders.isEmpty)
+                            Expanded(
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CustomIcons.svgIcon(
+                                      CustomIcons.folderOpenRounded,
+                                      size: 48,
+                                      color: Colors.grey.shade800,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    const Text(
+                                      'Mevcut liste yok.',
+                                      style: TextStyle(color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            Expanded(
+                              child: ListView.separated(
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 24, vertical: 8),
+                                itemCount: folders.length,
+                                separatorBuilder: (context, index) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final folder = folders[index];
+
+                                  Widget coverWidget;
+                                  if (folder.customImagePath != null &&
+                                      File(folder.customImagePath!)
+                                          .existsSync()) {
+                                    coverWidget = Image.file(
+                                      File(folder.customImagePath!),
+                                      fit: BoxFit.cover,
+                                    );
+                                  } else if (folder.songs.isNotEmpty) {
+                                    final firstSong = folder.songs.first;
+                                    if (firstSong.localImagePath != null &&
+                                        File(firstSong.localImagePath!)
+                                            .existsSync()) {
+                                      coverWidget = Image.file(
+                                        File(firstSong.localImagePath!),
+                                        fit: BoxFit.cover,
+                                      );
+                                    } else {
+                                      coverWidget = CachedNetworkImage(
+                                        imageUrl: firstSong.coverUrl,
+                                        fit: BoxFit.cover,
+                                        errorWidget: (c, e, s) =>
+                                            DeviceCoverPlaceholder(
+                                          width: 71,
+                                          height: 40,
+                                          borderRadius: 8,
+                                          logoColor:
+                                              Theme.of(context).primaryColor,
+                                        ),
+                                      );
+                                    }
+                                  } else {
+                                    coverWidget = Container(
+                                      color: Colors.grey.shade800,
+                                      child: folder.isFromDownloads
+                                          ? CustomIcons.svgIcon(
+                                              CustomIcons.downloadingRounded,
+                                              color: Colors.white70,
+                                              size: 24,
+                                            )
+                                          : CustomIcons.svgIcon(
+                                              CustomIcons.musicNoteRounded,
+                                              color: Colors.white70,
+                                              size: 24,
+                                            ),
+                                    );
+                                  }
+
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.05),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                          color: Colors.white.withOpacity(0.1)),
+                                    ),
+                                    child: ListTile(
+                                      contentPadding: const EdgeInsets.all(8),
+                                      leading: ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: SizedBox(
+                                          width: 71,
+                                          height: 40,
+                                          child: coverWidget,
+                                        ),
+                                      ),
+                                      title: Text(
+                                        folder.name,
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 16,
+                                          fontSize: 15,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
+                                      subtitle: Text(
+                                        '${folder.songs.length} şarkı',
+                                        style: TextStyle(
+                                            color: Colors.grey.shade400,
+                                            fontSize: 13),
+                                      ),
+                                      trailing: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.1),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: CustomIcons.svgIcon(
+                                          CustomIcons.arrowForwardIosRounded,
+                                          size: 14,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      onTap: () {
+                                        if (folder.songs
+                                            .any((s) => s.id == song.id)) {
+                                          Navigator.pop(pageContext);
+                                          CustomSnackBar.showInfo(
+                                            context: context,
+                                            message:
+                                                'Bu şarkı zaten ${folder.name} listesinde var.',
+                                          );
+                                        } else {
+                                          provider
+                                              .addSongsToFolder(folder, [song]);
+                                          Navigator.pop(pageContext);
+                                          CustomSnackBar.showSuccess(
+                                            context: context,
+                                            message:
+                                                'Şarkı ${folder.name} listesine eklendi.',
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  );
+                                },
                               ),
                             ),
-                          ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-                      if (folders.isEmpty)
-                        Expanded(
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CustomIcons.svgIcon(
-                                  CustomIcons.folderOpenRounded,
-                                  size: 48,
-                                  color: Colors.grey.shade800,
-                                ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  'Mevcut liste yok.',
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        Expanded(
-                          child: ListView.separated(
-                            physics: const BouncingScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 24, vertical: 8),
-                            itemCount: folders.length,
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final folder = folders[index];
-
-                              Widget coverWidget;
-                              if (folder.customImagePath != null &&
-                                  File(folder.customImagePath!).existsSync()) {
-                                coverWidget = Image.file(
-                                  File(folder.customImagePath!),
-                                  fit: BoxFit.cover,
-                                );
-                              } else if (folder.songs.isNotEmpty) {
-                                final firstSong = folder.songs.first;
-                                if (firstSong.localImagePath != null &&
-                                    File(firstSong.localImagePath!)
-                                        .existsSync()) {
-                                  coverWidget = Image.file(
-                                    File(firstSong.localImagePath!),
-                                    fit: BoxFit.cover,
-                                  );
-                                } else {
-                                  coverWidget = CachedNetworkImage(
-                                    imageUrl: firstSong.coverUrl,
-                                    fit: BoxFit.cover,
-                                    errorWidget: (c, e, s) =>
-                                        DeviceCoverPlaceholder(
-                                      width: 71,
-                                      height: 40,
-                                      borderRadius: 8,
-                                      logoColor: Theme.of(context).primaryColor,
-                                    ),
-                                  );
-                                }
-                              } else {
-                                coverWidget = Container(
-                                  color: Colors.grey.shade800,
-                                  child: folder.isFromDownloads
-                                      ? CustomIcons.svgIcon(
-                                          CustomIcons.downloadingRounded,
-                                          color: Colors.white70,
-                                          size: 24,
-                                        )
-                                      : CustomIcons.svgIcon(
-                                          CustomIcons.musicNoteRounded,
-                                          color: Colors.white70,
-                                          size: 24,
-                                        ),
-                                );
-                              }
-
-                              return Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.05),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                      color: Colors.white.withOpacity(0.1)),
-                                ),
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.all(8),
-                                  leading: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: SizedBox(
-                                      width: 71,
-                                      height: 40,
-                                      child: coverWidget,
-                                    ),
-                                  ),
-                                  title: Text(
-                                    folder.name,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  subtitle: Text(
-                                    '${folder.songs.length} şarkı',
-                                    style: TextStyle(
-                                        color: Colors.grey.shade400,
-                                        fontSize: 13),
-                                  ),
-                                  trailing: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: CustomIcons.svgIcon(
-                                      CustomIcons.arrowForwardIosRounded,
-                                      size: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  onTap: () {
-                                    if (folder.songs
-                                        .any((s) => s.id == song.id)) {
-                                      Navigator.pop(pageContext);
-                                      CustomSnackBar.showInfo(
-                                        context: context,
-                                        message:
-                                            'Bu şarkı zaten ${folder.name} listesinde var.',
-                                      );
-                                    } else {
-                                      provider.addSongsToFolder(folder, [song]);
-                                      Navigator.pop(pageContext);
-                                      CustomSnackBar.showSuccess(
-                                        context: context,
-                                        message:
-                                            'Şarkı ${folder.name} listesine eklendi.',
-                                      );
-                                    }
-                                  },
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-    },
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           const begin = Offset(0.0, 1.0);
           const end = Offset.zero;
@@ -660,636 +666,661 @@ class SongCard extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: IconButton(
-                        icon: const Icon(Icons.close_rounded,
-                            color: Colors.white, size: 32),
-                        onPressed: () => Navigator.pop(pageContext),
+                    children: [
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: IconButton(
+                            icon: const Icon(Icons.close_rounded,
+                                color: Colors.white, size: 32),
+                            onPressed: () => Navigator.pop(pageContext),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (song.viewCount != null && song.viewCount! > 0) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.remove_red_eye_rounded,
-                            color: Colors.white, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          () {
-                            int count = song.viewCount!;
-                            if (count >= 1000000) {
-                              return '${(count / 1000000).toStringAsFixed(1).replaceAll(".0", "")} Mn';
-                            } else if (count >= 1000) {
-                              return '${(count / 1000).toStringAsFixed(1).replaceAll(".0", "")} B';
-                            }
-                            return '$count';
-                          }(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      const SizedBox(height: 8),
+                      if (song.viewCount != null && song.viewCount! > 0) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.remove_red_eye_rounded,
+                                color: Colors.white, size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              () {
+                                int count = song.viewCount!;
+                                if (count >= 1000000) {
+                                  return '${(count / 1000000).toStringAsFixed(1).replaceAll(".0", "")} Mn';
+                                } else if (count >= 1000) {
+                                  return '${(count / 1000).toStringAsFixed(1).replaceAll(".0", "")} B';
+                                }
+                                return '$count';
+                              }(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 16),
                       ],
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  // Şarkı Kapak Resmi (Boyutu biraz büyütüldü tam ekran uyumu için)
-                  Container(
-                    width: menuCoverWidth,
-                    height: menuCoverHeight,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.5),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 10),
+                      // Şarkı Kapak Resmi (Boyutu biraz büyütüldü tam ekran uyumu için)
+                      Container(
+                        width: menuCoverWidth,
+                        height: menuCoverHeight,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.5),
+                              blurRadius: 20,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: (song.localImagePath != null &&
-                              File(song.localImagePath!).existsSync())
-                          ? Image.file(
-                              File(song.localImagePath!),
-                              fit: BoxFit.cover,
-                              cacheHeight: 400,
-                            )
-                          : CachedNetworkImage(
-                              imageUrl: song.coverUrl,
-                              fit: BoxFit.cover,
-                              memCacheHeight: 400,
-                              errorWidget: (context, url, error) =>
-                                  _buildStaticPlaceholder(
-                                      context, menuCoverWidth, menuCoverHeight),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Şarkı İsmi ve Sanatçı
-                  SizedBox(
-                    width: 300,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        children: [
-                          TextScroll(
-                            song.title,
-                            mode: TextScrollMode.bouncing,
-                            velocity:
-                                const Velocity(pixelsPerSecond: Offset(30, 0)),
-                            delayBefore: const Duration(seconds: 2),
-                            pauseBetween: const Duration(seconds: 2),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            song.artist,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                            ),
-                          ),
-                          if (song.dateAdded != null || song.localPath != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8.0),
-                              child: Text(
-                                [
-                                  if (song.dateAdded != null)
-                                    "${song.dateAdded!.day}.${song.dateAdded!.month}.${song.dateAdded!.year}",
-                                  if (song.localPath != null &&
-                                      File(song.localPath!).existsSync())
-                                    "${(File(song.localPath!).lengthSync() / (1024 * 1024)).toStringAsFixed(2)} MB"
-                                ].join('   '),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: (song.localImagePath != null &&
+                                  File(song.localImagePath!).existsSync())
+                              ? Image.file(
+                                  File(song.localImagePath!),
+                                  fit: BoxFit.cover,
+                                  cacheHeight: 400,
+                                )
+                              : CachedNetworkImage(
+                                  imageUrl: song.coverUrl,
+                                  fit: BoxFit.cover,
+                                  memCacheHeight: 400,
+                                  errorWidget: (context, url, error) =>
+                                      _buildStaticPlaceholder(context,
+                                          menuCoverWidth, menuCoverHeight),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      // Şarkı İsmi ve Sanatçı
+                      SizedBox(
+                        width: 300,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            children: [
+                              TextScroll(
+                                song.title,
+                                mode: TextScrollMode.bouncing,
+                                velocity: const Velocity(
+                                    pixelsPerSecond: Offset(30, 0)),
+                                delayBefore: const Duration(seconds: 2),
+                                pauseBetween: const Duration(seconds: 2),
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 12,
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Menü Butonları (Tüm Seçenekler ile Kompakt Tasarım)
-                  Expanded(
-                    child: Consumer<SongProvider>(
-                      builder: (consumerContext, currentProvider, child) {
-                        final isFavorite = currentProvider.favoriteSongs.any(
-                          (s) => s.id == song.id,
-                        );
-                        final isFollowed = currentProvider.isArtistFollowed(
-                          song.artist,
-                        );
-
-                        Widget buildOption({
-                          required Widget iconWidget,
-                          required String text,
-                          required VoidCallback onMenuTap,
-                          Color textColor = Colors.white,
-                          Widget? trailingWidget,
-                        }) {
-                          return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 6,
+                              const SizedBox(height: 6),
+                              Text(
+                                song.artist,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
                               ),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: onMenuTap,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 14,
+                              if (song.dateAdded != null ||
+                                  song.localPath != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8.0),
+                                  child: Text(
+                                    [
+                                      if (song.dateAdded != null)
+                                        "${song.dateAdded!.day}.${song.dateAdded!.month}.${song.dateAdded!.year}",
+                                      if (song.localPath != null &&
+                                          File(song.localPath!).existsSync())
+                                        "${(File(song.localPath!).lengthSync() / (1024 * 1024)).toStringAsFixed(2)} MB"
+                                    ].join('   '),
+                                    style: const TextStyle(
+                                      color: Colors.white54,
+                                      fontSize: 12,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.12),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      // Menü Butonları (Tüm Seçenekler ile Kompakt Tasarım)
+                      Expanded(
+                        child: Consumer<SongProvider>(
+                          builder: (consumerContext, currentProvider, child) {
+                            final isFavorite =
+                                currentProvider.favoriteSongs.any(
+                              (s) => s.id == song.id,
+                            );
+                            final isFollowed = currentProvider.isArtistFollowed(
+                              song.artist,
+                            );
+
+                            Widget buildOption({
+                              required Widget iconWidget,
+                              required String text,
+                              required VoidCallback onMenuTap,
+                              Color textColor = Colors.white,
+                              Widget? trailingWidget,
+                            }) {
+                              return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 6,
+                                  ),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      onTap: onMenuTap,
                                       borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(0.15),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        iconWidget,
-                                        const SizedBox(width: 14),
-                                        Expanded(
-                                          child: Text(
-                                            text,
-                                            style: TextStyle(
-                                              color: textColor,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w600,
-                                              letterSpacing: 0.3,
-                                            ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 14,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.12),
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          border: Border.all(
+                                            color:
+                                                Colors.white.withOpacity(0.15),
+                                            width: 1,
                                           ),
                                         ),
-                                        if (trailingWidget != null)
-                                          trailingWidget,
-                                      ],
+                                        child: Row(
+                                          children: [
+                                            iconWidget,
+                                            const SizedBox(width: 14),
+                                            Expanded(
+                                              child: Text(
+                                                text,
+                                                style: TextStyle(
+                                                  color: textColor,
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w600,
+                                                  letterSpacing: 0.3,
+                                                ),
+                                              ),
+                                            ),
+                                            if (trailingWidget != null)
+                                              trailingWidget,
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                  ));
+                            }
+
+                            ;
+
+                            return SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4.0,
                                 ),
-                              ));
-                        }
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (onTap != null)
+                                      buildOption(
+                                        iconWidget: const Icon(
+                                          Icons.play_arrow_rounded,
+                                          color: Colors.white,
+                                          size: 22,
+                                        ),
+                                        text: langProvider.t('play_song'),
+                                        onMenuTap: () {
+                                          Navigator.pop(pageContext);
+                                          onTap();
+                                        },
+                                      ),
+                                    // MP3 İNDİRME SEÇENEĞİ
+                                    if (showDownloadButton && !isDeviceSong)
+                                      ValueListenableBuilder<double?>(
+                                        valueListenable: currentProvider
+                                            .getDownloadProgressNotifier(
+                                                song.id),
+                                        builder: (context, progress, child) {
+                                          final isDownloaded = currentProvider
+                                              .isSongDownloaded(song.id);
+                                          final isPaused =
+                                              currentProvider.isPaused(song.id);
+                                          final isDownloading = currentProvider
+                                              .downloadProgress
+                                              .containsKey(song.id);
 
-                        ;
-
-                        return SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 4.0,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (onTap != null)
-                                  buildOption(
-                                    iconWidget: const Icon(
-                                      Icons.play_arrow_rounded,
-                                      color: Colors.white,
-                                      size: 22,
-                                    ),
-                                    text: langProvider.t('play_song'),
-                                    onMenuTap: () {
-                                      Navigator.pop(pageContext);
-                                      onTap();
-                                    },
-                                  ),
-                                // MP3 İNDİRME SEÇENEĞİ
-                                if (showDownloadButton && !isDeviceSong)
-                                  ValueListenableBuilder<double?>(
-                                    valueListenable: currentProvider
-                                        .getDownloadProgressNotifier(song.id),
-                                    builder: (context, progress, child) {
-                                      final isDownloaded = currentProvider
-                                          .isSongDownloaded(song.id);
-                                      final isPaused =
-                                          currentProvider.isPaused(song.id);
-                                      final isDownloading = currentProvider
-                                          .downloadProgress
-                                          .containsKey(song.id);
-
-                                      return buildOption(
-                                        iconWidget: isDownloaded
-                                            ? const Icon(
-                                                Icons.check_circle_rounded,
-                                                color: Colors.greenAccent,
-                                                size: 22,
-                                              )
-                                            : (isDownloading
-                                                ? (isPaused
-                                                    ? Icon(
+                                          return buildOption(
+                                            iconWidget: isDownloaded
+                                                ? const Icon(
+                                                    Icons.check_circle_rounded,
+                                                    color: Colors.greenAccent,
+                                                    size: 22,
+                                                  )
+                                                : (isDownloading
+                                                    ? (isPaused
+                                                        ? Icon(
+                                                            Icons
+                                                                .play_arrow_rounded,
+                                                            color: primaryColor,
+                                                            size: 22,
+                                                          )
+                                                        : SizedBox(
+                                                            width: 22,
+                                                            height: 22,
+                                                            child:
+                                                                CircularProgressIndicator(
+                                                              value: progress ==
+                                                                          0.0 &&
+                                                                      !isPaused
+                                                                  ? null
+                                                                  : progress,
+                                                              strokeWidth: 2.0,
+                                                              color:
+                                                                  primaryColor,
+                                                            ),
+                                                          ))
+                                                    : const Icon(
                                                         Icons
-                                                            .play_arrow_rounded,
-                                                        color: primaryColor,
+                                                            .music_note_rounded,
+                                                        color: Colors.white,
                                                         size: 22,
-                                                      )
-                                                    : SizedBox(
+                                                      )),
+                                            text: isDownloaded
+                                                ? 'MP3 ${langProvider.currentLanguage == 'tr' ? 'İndirildi' : 'Downloaded'}'
+                                                : (isDownloading
+                                                    ? (isPaused
+                                                        ? 'MP3 ${langProvider.currentLanguage == 'tr' ? 'Devam Et' : 'Resume'}'
+                                                        : 'MP3 ${langProvider.currentLanguage == 'tr' ? 'İndiriliyor...' : 'Downloading...'}')
+                                                    : 'MP3 ${langProvider.t('download')}'),
+                                            textColor: isDownloaded
+                                                ? Colors.greenAccent
+                                                : (isDownloading
+                                                    ? primaryColor
+                                                    : Colors.white),
+                                            trailingWidget: (!isDownloaded &&
+                                                    !isDownloading)
+                                                ? Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      const Text("2 ",
+                                                          style: TextStyle(
+                                                              color:
+                                                                  Colors.amber,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontSize: 14)),
+                                                      Image.asset(
+                                                          'assets/trend_menu_icons/jeton_processed.png',
+                                                          width: 18,
+                                                          height: 18,
+                                                          fit: BoxFit.contain),
+                                                    ],
+                                                  )
+                                                : null,
+                                            onMenuTap: () {
+                                              if (isDownloaded) {
+                                                Navigator.pop(pageContext);
+                                                CustomSnackBar.showInfo(
+                                                  context: context,
+                                                  message: langProvider
+                                                      .t('already_downloaded'),
+                                                );
+                                              } else if (isDownloading) {
+                                                if (isPaused) {
+                                                  currentProvider
+                                                      .downloadSong(song);
+                                                } else {
+                                                  currentProvider
+                                                      .pauseDownload(song);
+                                                }
+                                              } else {
+                                                Navigator.pop(pageContext);
+                                                if (!currentProvider
+                                                    .isFirebaseLoggedIn) {
+                                                  _showLoginBottomSheet(
+                                                      context);
+                                                } else if (!currentProvider
+                                                    .canAfford(2)) {
+                                                  Navigator.pop(pageContext);
+                                                  CustomSnackBar.showError(
+                                                      context: context,
+                                                      message:
+                                                          "Yetersiz jeton! Lütfen reklam izleyerek jeton kazanın.");
+                                                  CustomWinningAd
+                                                      .showCoinScreen(context);
+                                                } else {
+                                                  currentProvider
+                                                      .downloadSong(song)
+                                                      .catchError((e) {
+                                                    if (context.mounted) {
+                                                      CustomSnackBar.showError(
+                                                        context: context,
+                                                        message:
+                                                            "${langProvider.t('download_failed')} $e",
+                                                      );
+                                                    }
+                                                  });
+                                                }
+                                              }
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    // MP4 İNDİRME SEÇENEĞİ
+                                    if (showDownloadButton && !isDeviceSong)
+                                      ValueListenableBuilder<double?>(
+                                        valueListenable: currentProvider
+                                            .getVideoDownloadProgressNotifier(
+                                                song.id),
+                                        builder: (context, progress, child) {
+                                          final isDownloading =
+                                              progress != null &&
+                                                  progress < 1.0;
+                                          final isDownloaded =
+                                              progress != null &&
+                                                  progress >= 1.0;
+
+                                          return buildOption(
+                                            iconWidget: isDownloaded
+                                                ? const Icon(
+                                                    Icons.check_circle_rounded,
+                                                    color: Colors.greenAccent,
+                                                    size: 22,
+                                                  )
+                                                : (isDownloading
+                                                    ? SizedBox(
                                                         width: 22,
                                                         height: 22,
                                                         child:
                                                             CircularProgressIndicator(
-                                                          value:
-                                                              progress == 0.0 &&
-                                                                      !isPaused
-                                                                  ? null
-                                                                  : progress,
+                                                          value: progress == 0.0
+                                                              ? null
+                                                              : progress,
                                                           strokeWidth: 2.0,
                                                           color: primaryColor,
                                                         ),
-                                                      ))
-                                                : const Icon(
-                                                    Icons.music_note_rounded,
-                                                    color: Colors.white,
-                                                    size: 22,
-                                                  )),
-                                        text: isDownloaded
-                                            ? 'MP3 ${langProvider.currentLanguage == 'tr' ? 'İndirildi' : 'Downloaded'}'
-                                            : (isDownloading
-                                                ? (isPaused
-                                                    ? 'MP3 ${langProvider.currentLanguage == 'tr' ? 'Devam Et' : 'Resume'}'
-                                                    : 'MP3 ${langProvider.currentLanguage == 'tr' ? 'İndiriliyor...' : 'Downloading...'}')
-                                                : 'MP3 ${langProvider.t('download')}'),
-                                        textColor: isDownloaded
-                                            ? Colors.greenAccent
-                                            : (isDownloading
-                                                ? primaryColor
-                                                : Colors.white),
-                                        trailingWidget: (!isDownloaded &&
-                                                !isDownloading)
-                                            ? Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Text("2 ",
-                                                      style: TextStyle(
-                                                          color: Colors.amber,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize: 14)),
-                                                  Image.asset(
-                                                      'assets/trend_menu_icons/jeton_processed.png',
-                                                      width: 18,
-                                                      height: 18,
-                                                      fit: BoxFit.contain),
-                                                ],
-                                              )
-                                            : null,
-                                        onMenuTap: () {
-                                          if (isDownloaded) {
-                                            Navigator.pop(pageContext);
-                                            CustomSnackBar.showInfo(
-                                              context: context,
-                                              message: langProvider
-                                                  .t('already_downloaded'),
-                                            );
-                                          } else if (isDownloading) {
-                                            if (isPaused) {
-                                              currentProvider
-                                                  .downloadSong(song);
-                                            } else {
-                                              currentProvider
-                                                  .pauseDownload(song);
-                                            }
-                                          } else {
-                                            Navigator.pop(pageContext);
-                                            if (!currentProvider
-                                                .isFirebaseLoggedIn) {
-                                              _showLoginBottomSheet(context);
-                                            } else if (!currentProvider
-                                                .canAfford(2)) {
-                                              Navigator.pop(pageContext);
-                                              CustomSnackBar.showError(
-                                                  context: context,
-                                                  message:
-                                                      "Yetersiz jeton! Lütfen reklam izleyerek jeton kazanın.");
-                                              CustomWinningAd.showCoinScreen(
-                                                  context);
-                                            } else {
-                                              currentProvider
-                                                  .downloadSong(song)
-                                                  .catchError((e) {
-                                                if (context.mounted) {
-                                                  CustomSnackBar.showError(
-                                                    context: context,
-                                                    message:
-                                                        "${langProvider.t('download_failed')} $e",
-                                                  );
-                                                }
-                                              });
-                                            }
-                                          }
-                                        },
-                                      );
-                                    },
-                                  ),
-                                // MP4 İNDİRME SEÇENEĞİ
-                                if (showDownloadButton && !isDeviceSong)
-                                  ValueListenableBuilder<double?>(
-                                    valueListenable: currentProvider
-                                        .getVideoDownloadProgressNotifier(
-                                            song.id),
-                                    builder: (context, progress, child) {
-                                      final isDownloading =
-                                          progress != null && progress < 1.0;
-                                      final isDownloaded =
-                                          progress != null && progress >= 1.0;
-
-                                      return buildOption(
-                                        iconWidget: isDownloaded
-                                            ? const Icon(
-                                                Icons.check_circle_rounded,
-                                                color: Colors.greenAccent,
-                                                size: 22,
-                                              )
-                                            : (isDownloading
-                                                ? SizedBox(
-                                                    width: 22,
-                                                    height: 22,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      value: progress == 0.0
-                                                          ? null
-                                                          : progress,
-                                                      strokeWidth: 2.0,
-                                                      color: primaryColor,
-                                                    ),
+                                                      )
+                                                    : const Icon(
+                                                        Icons.videocam_rounded,
+                                                        color: Colors.white,
+                                                        size: 22,
+                                                      )),
+                                            text: isDownloaded
+                                                ? 'MP4 ${langProvider.currentLanguage == 'tr' ? 'İndirildi' : 'Downloaded'}'
+                                                : (isDownloading
+                                                    ? 'MP4 ${langProvider.currentLanguage == 'tr' ? 'İndiriliyor...' : 'Downloading...'}'
+                                                    : 'MP4 ${langProvider.t('download')}'),
+                                            textColor: isDownloaded
+                                                ? Colors.greenAccent
+                                                : (isDownloading
+                                                    ? primaryColor
+                                                    : Colors.white),
+                                            trailingWidget: (!isDownloaded &&
+                                                    !isDownloading)
+                                                ? Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      const Text("3 ",
+                                                          style: TextStyle(
+                                                              color:
+                                                                  Colors.amber,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontSize: 14)),
+                                                      Image.asset(
+                                                          'assets/trend_menu_icons/jeton_processed.png',
+                                                          width: 18,
+                                                          height: 18,
+                                                          fit: BoxFit.contain),
+                                                    ],
                                                   )
-                                                : const Icon(
-                                                    Icons.videocam_rounded,
-                                                    color: Colors.white,
-                                                    size: 22,
-                                                  )),
-                                        text: isDownloaded
-                                            ? 'MP4 ${langProvider.currentLanguage == 'tr' ? 'İndirildi' : 'Downloaded'}'
-                                            : (isDownloading
-                                                ? 'MP4 ${langProvider.currentLanguage == 'tr' ? 'İndiriliyor...' : 'Downloading...'}'
-                                                : 'MP4 ${langProvider.t('download')}'),
-                                        textColor: isDownloaded
-                                            ? Colors.greenAccent
-                                            : (isDownloading
-                                                ? primaryColor
-                                                : Colors.white),
-                                        trailingWidget: (!isDownloaded &&
-                                                !isDownloading)
-                                            ? Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Text("3 ",
-                                                      style: TextStyle(
-                                                          color: Colors.amber,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize: 14)),
-                                                  Image.asset(
-                                                      'assets/trend_menu_icons/jeton_processed.png',
-                                                      width: 18,
-                                                      height: 18,
-                                                      fit: BoxFit.contain),
-                                                ],
-                                              )
-                                            : null,
-                                        onMenuTap: () {
-                                          if (isDownloaded) {
-                                            Navigator.pop(pageContext);
-                                            CustomSnackBar.showInfo(
-                                              context: context,
-                                              message: langProvider
-                                                          .currentLanguage ==
-                                                      'tr'
-                                                  ? 'Video İndirilenler klasörüne kaydedildi.'
-                                                  : 'Video saved to Downloads folder.',
-                                            );
-                                          } else if (!isDownloading) {
-                                            Navigator.pop(pageContext);
-                                            if (!currentProvider
-                                                .isFirebaseLoggedIn) {
-                                              _showLoginBottomSheet(context);
-                                            } else if (!currentProvider
-                                                .canAfford(3)) {
-                                              CustomSnackBar.showError(
+                                                : null,
+                                            onMenuTap: () {
+                                              if (isDownloaded) {
+                                                Navigator.pop(pageContext);
+                                                CustomSnackBar.showInfo(
                                                   context: context,
-                                                  message:
-                                                      "Yetersiz jeton! Lütfen reklam izleyerek jeton kazanın.");
-                                              CustomWinningAd.showCoinScreen(
-                                                  context);
-                                            } else {
-                                              if (currentProvider
-                                                  .askVideoQuality) {
-                                                showVideoQualityFullScreen(
-                                                    context,
-                                                    song,
-                                                    currentProvider);
-                                              } else {
-                                                currentProvider
-                                                    .downloadVideoToDevice(
-                                                        song);
+                                                  message: langProvider
+                                                              .currentLanguage ==
+                                                          'tr'
+                                                      ? 'Video İndirilenler klasörüne kaydedildi.'
+                                                      : 'Video saved to Downloads folder.',
+                                                );
+                                              } else if (!isDownloading) {
+                                                Navigator.pop(pageContext);
+                                                if (!currentProvider
+                                                    .isFirebaseLoggedIn) {
+                                                  _showLoginBottomSheet(
+                                                      context);
+                                                } else if (!currentProvider
+                                                    .canAfford(3)) {
+                                                  CustomSnackBar.showError(
+                                                      context: context,
+                                                      message:
+                                                          "Yetersiz jeton! Lütfen reklam izleyerek jeton kazanın.");
+                                                  CustomWinningAd
+                                                      .showCoinScreen(context);
+                                                } else {
+                                                  if (currentProvider
+                                                      .askVideoQuality) {
+                                                    showVideoQualityFullScreen(
+                                                        context,
+                                                        song,
+                                                        currentProvider);
+                                                  } else {
+                                                    currentProvider
+                                                        .downloadVideoToDevice(
+                                                            song);
+                                                  }
+                                                }
                                               }
-                                            }
-                                          }
+                                            },
+                                          );
                                         },
-                                      );
-                                    },
-                                  ),
-                                buildOption(
-                                  iconWidget: Icon(
-                                    isFavorite
-                                        ? Icons.check_circle_rounded
-                                        : Icons.add_circle_outline_rounded,
-                                    color: isFavorite
-                                        ? Colors.greenAccent
-                                        : Colors.white,
-                                    size: 22,
-                                  ),
-                                  text: isFavorite
-                                      ? (langProvider.currentLanguage == 'tr'
-                                          ? 'Favorilerden Çıkar'
-                                          : 'Remove Favorite')
-                                      : (langProvider.currentLanguage == 'tr'
-                                          ? 'Favorilere Ekle'
-                                          : 'Add to Favorites'),
-                                  textColor: isFavorite
-                                      ? Colors.greenAccent
-                                      : Colors.white,
-                                  onMenuTap: () {
-                                    currentProvider.toggleFavorite(song);
-                                    Navigator.pop(pageContext);
-                                    CustomSnackBar.show(
-                                      context: context,
-                                      message: !isFavorite
-                                          ? langProvider.t('added_to_favorites')
-                                          : langProvider
-                                              .t('removed_from_favorites'),
-                                      backgroundColor: !isFavorite
-                                          ? Colors.green.shade700
-                                          : Colors.redAccent,
-                                      icon: Icon(
-                                        !isFavorite
+                                      ),
+                                    buildOption(
+                                      iconWidget: Icon(
+                                        isFavorite
                                             ? Icons.check_circle_rounded
-                                            : Icons
-                                                .remove_circle_outline_rounded,
+                                            : Icons.add_circle_outline_rounded,
+                                        color: isFavorite
+                                            ? Colors.greenAccent
+                                            : Colors.white,
+                                        size: 22,
+                                      ),
+                                      text: isFavorite
+                                          ? (langProvider.currentLanguage ==
+                                                  'tr'
+                                              ? 'Favorilerden Çıkar'
+                                              : 'Remove Favorite')
+                                          : (langProvider.currentLanguage ==
+                                                  'tr'
+                                              ? 'Favorilere Ekle'
+                                              : 'Add to Favorites'),
+                                      textColor: isFavorite
+                                          ? Colors.greenAccent
+                                          : Colors.white,
+                                      onMenuTap: () {
+                                        currentProvider.toggleFavorite(song);
+                                        Navigator.pop(pageContext);
+                                        CustomSnackBar.show(
+                                          context: context,
+                                          message: !isFavorite
+                                              ? langProvider
+                                                  .t('added_to_favorites')
+                                              : langProvider
+                                                  .t('removed_from_favorites'),
+                                          backgroundColor: !isFavorite
+                                              ? Colors.green.shade700
+                                              : Colors.redAccent,
+                                          icon: Icon(
+                                            !isFavorite
+                                                ? Icons.check_circle_rounded
+                                                : Icons
+                                                    .remove_circle_outline_rounded,
+                                            color: Colors.white,
+                                            size: 22,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    if (!isDeviceSong)
+                                      buildOption(
+                                        iconWidget: Icon(
+                                          isFollowed
+                                              ? Icons.check_rounded
+                                              : Icons.person_add_alt_1_rounded,
+                                          color: isFollowed
+                                              ? primaryColor
+                                              : Colors.white,
+                                          size: 22,
+                                        ),
+                                        text: isFollowed
+                                            ? (langProvider.currentLanguage ==
+                                                    'tr'
+                                                ? 'Takip Ediliyor'
+                                                : 'Following')
+                                            : (langProvider.currentLanguage ==
+                                                    'tr'
+                                                ? 'Sanatçıyı Takip Et'
+                                                : 'Follow Artist'),
+                                        textColor: isFollowed
+                                            ? primaryColor
+                                            : Colors.white,
+                                        onMenuTap: () {
+                                          if (!currentProvider
+                                              .isFirebaseLoggedIn) {
+                                            Navigator.pop(pageContext);
+                                            _showLoginBottomSheet(context);
+                                            return;
+                                          }
+                                          currentProvider
+                                              .toggleFollowArtist(song.artist);
+                                          Navigator.pop(pageContext);
+                                          CustomSnackBar.showInfo(
+                                            context: context,
+                                            message: !isFollowed
+                                                ? (langProvider
+                                                            .currentLanguage ==
+                                                        'tr'
+                                                    ? '${song.artist} takip ediliyor'
+                                                    : 'Following ${song.artist}')
+                                                : (langProvider
+                                                            .currentLanguage ==
+                                                        'tr'
+                                                    ? '${song.artist} takipten çıkarıldı'
+                                                    : 'Unfollowed ${song.artist}'),
+                                          );
+                                        },
+                                      ),
+                                    buildOption(
+                                      iconWidget: CustomIcons.svgIcon(
+                                        CustomIcons.playlistPlay,
                                         color: Colors.white,
                                         size: 22,
                                       ),
-                                    );
-                                  },
-                                ),
-                                if (!isDeviceSong)
-                                  buildOption(
-                                    iconWidget: Icon(
-                                      isFollowed
-                                          ? Icons.check_rounded
-                                          : Icons.person_add_alt_1_rounded,
-                                      color: isFollowed
-                                          ? primaryColor
-                                          : Colors.white,
-                                      size: 22,
-                                    ),
-                                    text: isFollowed
-                                        ? (langProvider.currentLanguage == 'tr'
-                                            ? 'Takip Ediliyor'
-                                            : 'Following')
-                                        : (langProvider.currentLanguage == 'tr'
-                                            ? 'Sanatçıyı Takip Et'
-                                            : 'Follow Artist'),
-                                    textColor: isFollowed
-                                        ? primaryColor
-                                        : Colors.white,
-                                    onMenuTap: () {
-                                      if (!currentProvider.isFirebaseLoggedIn) {
+                                      text: langProvider.t('play_next'),
+                                      onMenuTap: () {
                                         Navigator.pop(pageContext);
-                                        _showLoginBottomSheet(context);
-                                        return;
-                                      }
-                                      currentProvider
-                                          .toggleFollowArtist(song.artist);
-                                      Navigator.pop(pageContext);
-                                      CustomSnackBar.showInfo(
-                                        context: context,
-                                        message: !isFollowed
-                                            ? (langProvider.currentLanguage ==
-                                                    'tr'
-                                                ? '${song.artist} takip ediliyor'
-                                                : 'Following ${song.artist}')
-                                            : (langProvider.currentLanguage ==
-                                                    'tr'
-                                                ? '${song.artist} takipten çıkarıldı'
-                                                : 'Unfollowed ${song.artist}'),
-                                      );
-                                    },
-                                  ),
-                                buildOption(
-                                  iconWidget: CustomIcons.svgIcon(
-                                    CustomIcons.playlistPlay,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                                  text: langProvider.t('play_next'),
-                                  onMenuTap: () {
-                                    Navigator.pop(pageContext);
-                                    currentProvider.addSongToNext(song);
-                                  },
-                                ),
-                                buildOption(
-                                  iconWidget: Icon(
-                                    Icons.playlist_add,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                                  text: langProvider.t('add_to_playlist'),
-                                  onMenuTap: () {
-                                    Navigator.pop(pageContext);
-                                    _showAddToPlaylistBottomSheet(
-                                        context, song);
-                                  },
-                                ),
-                                if (!isDeviceSong)
-                                  buildOption(
-                                    iconWidget: CustomIcons.svgIcon(
-                                      CustomIcons.person,
-                                      color: Colors.white,
-                                      size: 22,
+                                        currentProvider.addSongToNext(song);
+                                      },
                                     ),
-                                    text: langProvider.t('go_to_artist'),
-                                    onMenuTap: () {
-                                      Navigator.pop(pageContext);
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              ArtistDetailPage(
-                                            artistName: song.artist,
-                                            songs: [song],
-                                          ),
+                                    buildOption(
+                                      iconWidget: Icon(
+                                        Icons.playlist_add,
+                                        color: Colors.white,
+                                        size: 22,
+                                      ),
+                                      text: langProvider.t('add_to_playlist'),
+                                      onMenuTap: () {
+                                        Navigator.pop(pageContext);
+                                        _showAddToPlaylistBottomSheet(
+                                            context, song);
+                                      },
+                                    ),
+                                    if (!isDeviceSong)
+                                      buildOption(
+                                        iconWidget: CustomIcons.svgIcon(
+                                          CustomIcons.person,
+                                          color: Colors.white,
+                                          size: 22,
                                         ),
-                                      );
-                                    },
-                                  ),
-                                buildOption(
-                                  iconWidget: CustomIcons.svgIcon(
-                                    CustomIcons.iosShareOutlined,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                                  text: langProvider.t('share'),
-                                  onMenuTap: () {
-                                    Navigator.pop(pageContext);
-                                    Share.share(
-                                      'OYN Müzik\n\n🎵 ${song.title}\n👤 ${song.artist}\n\nDinlemek için uygulamamızı indirin: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music',
-                                    );
-                                  },
-                                ),
-                                if (onDeleteTap != null)
-                                  buildOption(
-                                    iconWidget: CustomIcons.svgIcon(
-                                      CustomIcons.delete,
-                                      color: Colors.redAccent,
-                                      size: 22,
+                                        text: langProvider.t('go_to_artist'),
+                                        onMenuTap: () {
+                                          Navigator.pop(pageContext);
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  ArtistDetailPage(
+                                                artistName: song.artist,
+                                                songs: [song],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    buildOption(
+                                      iconWidget: CustomIcons.svgIcon(
+                                        CustomIcons.iosShareOutlined,
+                                        color: Colors.white,
+                                        size: 22,
+                                      ),
+                                      text: langProvider.t('share'),
+                                      onMenuTap: () {
+                                        Navigator.pop(pageContext);
+                                        Share.share(
+                                          'OYN Müzik\n\n🎵 ${song.title}\n👤 ${song.artist}\n\nDinlemek için uygulamamızı indirin: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music',
+                                        );
+                                      },
                                     ),
-                                    text:
-                                        deleteText ?? langProvider.t('cancel'),
-                                    textColor: Colors.redAccent,
-                                    onMenuTap: () {
-                                      Navigator.pop(pageContext);
-                                      onDeleteTap();
-                                    },
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                                    if (onDeleteTap != null)
+                                      buildOption(
+                                        iconWidget: CustomIcons.svgIcon(
+                                          CustomIcons.delete,
+                                          color: Colors.redAccent,
+                                          size: 22,
+                                        ),
+                                        text: deleteText ??
+                                            langProvider.t('cancel'),
+                                        textColor: Colors.redAccent,
+                                        onMenuTap: () {
+                                          Navigator.pop(pageContext);
+                                          onDeleteTap();
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
-      );
-    },
+          );
+        },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           const begin = Offset(0.0, 1.0);
           const end = Offset.zero;
@@ -1392,162 +1423,166 @@ class SongCard extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 620),
                       child: Column(
-                    children: [
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: IconButton(
-                            icon: const Icon(Icons.close_rounded,
-                                color: Colors.white, size: 32),
-                            onPressed: () => Navigator.pop(pageContext),
+                        children: [
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: IconButton(
+                                icon: const Icon(Icons.close_rounded,
+                                    color: Colors.white, size: 32),
+                                onPressed: () => Navigator.pop(pageContext),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Icon(Icons.video_settings_rounded,
-                          size: 64, color: primaryColor),
-                      const SizedBox(height: 16),
-                      Text(
-                        langProvider.currentLanguage == 'tr'
-                            ? 'Video Kalitesi'
-                            : 'Video Quality',
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          physics: const BouncingScrollPhysics(),
-                          children: [
-                            buildQualityOption(
-                              'high',
-                              langProvider.currentLanguage == 'tr'
-                                  ? 'Yüksek Kalite'
-                                  : 'High Quality',
-                              '1080p',
-                              Icons.hd_rounded,
+                          const SizedBox(height: 8),
+                          Icon(Icons.video_settings_rounded,
+                              size: 64, color: primaryColor),
+                          const SizedBox(height: 16),
+                          Text(
+                            langProvider.currentLanguage == 'tr'
+                                ? 'Video Kalitesi'
+                                : 'Video Quality',
+                            style: TextStyle(
+                              color: primaryColor,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
                             ),
-                            buildQualityOption(
-                              'medium',
-                              langProvider.currentLanguage == 'tr'
-                                  ? 'Orta Kalite'
-                                  : 'Medium Quality',
-                              '720p',
-                              Icons.sd_rounded,
-                            ),
-                            buildQualityOption(
-                              'low',
-                              langProvider.currentLanguage == 'tr'
-                                  ? 'Düşük Kalite'
-                                  : 'Low Quality',
-                              '480p',
-                              Icons.data_saver_on_rounded,
-                            ),
-                            const SizedBox(height: 24),
-                            Theme(
-                              data: ThemeData(
-                                unselectedWidgetColor: Colors.grey.shade500,
-                              ),
-                              child: CheckboxListTile(
-                                value: rememberChoice,
-                                onChanged: (val) => setState(
-                                    () => rememberChoice = val ?? false),
-                                activeColor: primaryColor,
-                                checkColor: Colors.white,
-                                contentPadding: EdgeInsets.zero,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                title: Text(
-                                  langProvider.currentLanguage == 'tr'
-                                      ? 'Seçimimi hatırla'
-                                      : 'Remember my choice',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+                          const SizedBox(height: 32),
+                          Expanded(
+                            child: ListView(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 24),
+                              physics: const BouncingScrollPhysics(),
                               children: [
-                                Icon(Icons.info_outline_rounded,
-                                    color: Colors.grey.shade500, size: 16),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    langProvider.currentLanguage == 'tr'
-                                        ? 'Bu ayarı daha sonra Ayarlar sayfasından değiştirebilirsiniz.'
-                                        : 'You can change this setting later in the Settings page.',
-                                    style: TextStyle(
-                                        color: Colors.grey.shade500,
-                                        fontSize: 12),
+                                buildQualityOption(
+                                  'high',
+                                  langProvider.currentLanguage == 'tr'
+                                      ? 'Yüksek Kalite'
+                                      : 'High Quality',
+                                  '1080p',
+                                  Icons.hd_rounded,
+                                ),
+                                buildQualityOption(
+                                  'medium',
+                                  langProvider.currentLanguage == 'tr'
+                                      ? 'Orta Kalite'
+                                      : 'Medium Quality',
+                                  '720p',
+                                  Icons.sd_rounded,
+                                ),
+                                buildQualityOption(
+                                  'low',
+                                  langProvider.currentLanguage == 'tr'
+                                      ? 'Düşük Kalite'
+                                      : 'Low Quality',
+                                  '480p',
+                                  Icons.data_saver_on_rounded,
+                                ),
+                                const SizedBox(height: 24),
+                                Theme(
+                                  data: ThemeData(
+                                    unselectedWidgetColor: Colors.grey.shade500,
+                                  ),
+                                  child: CheckboxListTile(
+                                    value: rememberChoice,
+                                    onChanged: (val) => setState(
+                                        () => rememberChoice = val ?? false),
+                                    activeColor: primaryColor,
+                                    checkColor: Colors.white,
+                                    contentPadding: EdgeInsets.zero,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    title: Text(
+                                      langProvider.currentLanguage == 'tr'
+                                          ? 'Seçimimi hatırla'
+                                          : 'Remember my choice',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold),
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 40),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 55,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: BackdropFilter(
-                                  filter:
-                                      ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                  child: InkWell(
-                                    onTap: () async {
-                                      Navigator.pop(pageContext);
-                                      await provider
-                                          .setDownloadQuality(selectedQuality);
-                                      if (rememberChoice) {
-                                        await provider
-                                            .setAskVideoQuality(false);
-                                      }
-                                      provider.downloadVideoToDevice(song);
-                                    },
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: primaryColor.withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: primaryColor.withOpacity(0.5),
-                                          width: 1.5,
-                                        ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(Icons.info_outline_rounded,
+                                        color: Colors.grey.shade500, size: 16),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        langProvider.currentLanguage == 'tr'
+                                            ? 'Bu ayarı daha sonra Ayarlar sayfasından değiştirebilirsiniz.'
+                                            : 'You can change this setting later in the Settings page.',
+                                        style: TextStyle(
+                                            color: Colors.grey.shade500,
+                                            fontSize: 12),
                                       ),
-                                      child: Center(
-                                        child: Text(
-                                          langProvider.t('download'),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 40),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 55,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 10, sigmaY: 10),
+                                      child: InkWell(
+                                        onTap: () async {
+                                          Navigator.pop(pageContext);
+                                          await provider.setDownloadQuality(
+                                              selectedQuality);
+                                          if (rememberChoice) {
+                                            await provider
+                                                .setAskVideoQuality(false);
+                                          }
+                                          provider.downloadVideoToDevice(song);
+                                        },
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color:
+                                                primaryColor.withOpacity(0.2),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color:
+                                                  primaryColor.withOpacity(0.5),
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              langProvider.t('download'),
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.white,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
+                                const SizedBox(height: 24),
+                              ],
                             ),
-                            const SizedBox(height: 24),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-    },
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           const begin = Offset(0.0, 1.0);
           const end = Offset.zero;

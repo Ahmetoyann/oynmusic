@@ -63,6 +63,41 @@ class DownloadsPageState extends State<DownloadsPage> {
   String _lastLanguage = '';
   int _lastTabIndex = 0;
 
+  Widget _buildDeviceCover(
+    Song song, {
+    double? width,
+    double? height,
+    double borderRadius = 8,
+  }) {
+    final localImagePath = song.localImagePath;
+    if (localImagePath != null && File(localImagePath).existsSync()) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Image.file(
+          File(localImagePath),
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          cacheWidth: 512,
+          errorBuilder: (context, error, stackTrace) =>
+              DeviceCoverPlaceholder(
+                width: width,
+                height: height,
+                borderRadius: borderRadius,
+                logoColor: Theme.of(context).primaryColor,
+              ),
+        ),
+      );
+    }
+
+    return DeviceCoverPlaceholder(
+      width: width,
+      height: height,
+      borderRadius: borderRadius,
+      logoColor: Theme.of(context).primaryColor,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1959,13 +1994,10 @@ class DownloadsPageState extends State<DownloadsPage> {
                                                           top: Radius.circular(
                                                               7)),
                                                   child: AspectRatio(
-                                                    aspectRatio: 16 / 9,
-                                                    child:
-                                                        DeviceCoverPlaceholder(
+                                                    aspectRatio: 1 / 1,
+                                                    child: _buildDeviceCover(
+                                                      song,
                                                       borderRadius: 7,
-                                                      logoColor:
-                                                          Theme.of(context)
-                                                              .primaryColor,
                                                     ),
                                                   ),
                                                 ),
@@ -2168,14 +2200,15 @@ class DownloadsPageState extends State<DownloadsPage> {
                                     leading: ClipRRect(
                                       borderRadius: BorderRadius.circular(6),
                                       child: SizedBox(
-                                        width: 71,
-                                        height: 40,
-                                        child: DeviceCoverPlaceholder(
-                                          width: 71,
-                                          height: 40,
+                                        width: 56,
+
+                                        height: 56,
+                                        child: _buildDeviceCover(
+                                          song,
+                                          width: 56,
+
+                                          height: 56,
                                           borderRadius: 6,
-                                          logoColor:
-                                              Theme.of(context).primaryColor,
                                         ),
                                       ),
                                     ),

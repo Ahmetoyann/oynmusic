@@ -1873,14 +1873,8 @@ class _OfflineDownloadsPageState extends State<OfflineDownloadsPage> {
                                                           top: Radius.circular(
                                                               7)),
                                                   child: AspectRatio(
-                                                    aspectRatio: 16 / 9,
-                                                    child:
-                                                        DeviceCoverPlaceholder(
-                                                      borderRadius: 7,
-                                                      logoColor:
-                                                          Theme.of(context)
-                                                              .primaryColor,
-                                                    ),
+                                                    aspectRatio: 1 / 1,
+                                                    child: _buildImage(song),
                                                   ),
                                                 ),
                                                 Expanded(
@@ -2068,9 +2062,7 @@ class _OfflineDownloadsPageState extends State<OfflineDownloadsPage> {
                                 audioUrl: song.audioUrl,
                                 duration: song.duration,
                                 localPath: song.localPath,
-                                localImagePath: _selectedTabIndex == 1
-                                    ? null
-                                    : song.localImagePath,
+                                localImagePath: song.localImagePath,
                                 dateAdded: song.dateAdded,
                               );
 
@@ -2099,15 +2091,10 @@ class _OfflineDownloadsPageState extends State<OfflineDownloadsPage> {
                                     leading: ClipRRect(
                                       borderRadius: BorderRadius.circular(6),
                                       child: SizedBox(
-                                        width: 71,
-                                        height: 40,
-                                        child: DeviceCoverPlaceholder(
-                                          width: 71,
-                                          height: 40,
-                                          borderRadius: 6,
-                                          logoColor:
-                                              Theme.of(context).primaryColor,
-                                        ),
+                                        width: 56,
+
+                                        height: 56,
+                                        child: _buildImage(song),
                                       ),
                                     ),
                                     title: Text(

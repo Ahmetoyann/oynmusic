@@ -1325,8 +1325,8 @@ class _ArtistSectionWidgetState extends State<ArtistSectionWidget> {
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: SizedBox(
-                width: 71,
-                height: 40,
+                width: song.isDeviceSong ? 56 : 71,
+                height: song.isDeviceSong ? 56 : 40,
                 child: (song.localImagePath != null &&
                         File(song.localImagePath!).existsSync())
                     ? Image.file(
@@ -1342,8 +1342,8 @@ class _ArtistSectionWidgetState extends State<ArtistSectionWidget> {
                             const Duration(milliseconds: 150), // EKLENDİ
                         errorWidget: (context, url, error) =>
                             DeviceCoverPlaceholder(
-                          width: 71,
-                          height: 40,
+                          width: song.isDeviceSong ? 56 : 71,
+                          height: song.isDeviceSong ? 56 : 40,
                           borderRadius: 4,
                           logoColor: Theme.of(context).primaryColor,
                         ),

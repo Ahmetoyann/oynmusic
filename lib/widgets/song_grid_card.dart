@@ -74,7 +74,7 @@ class SongGridCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 16 / 9,
+            aspectRatio: song?.isDeviceSong == true ? 1 / 1 : 16 / 9,
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4), // Köşe yarıçapını azalt

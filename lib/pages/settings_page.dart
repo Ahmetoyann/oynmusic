@@ -604,6 +604,37 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
       ),
+      bottomNavigationBar: hasCurrentSong
+          ? Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    const Color(0xFF121212).withOpacity(1.0),
+                    const Color(0xFF121212).withOpacity(0.9),
+                    const Color(0xFF121212).withOpacity(0.6),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.5, 0.85, 1.0],
+                ),
+              ),
+              child: SafeArea(
+                bottom: true,
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: () => PlayerPage.show(context),
+                      child: const MiniPlayer(),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
+                ),
+              ),
+            )
+          : null,
     );
   }
 

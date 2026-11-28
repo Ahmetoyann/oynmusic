@@ -17,6 +17,17 @@ class Song {
 
   String get coverUrl => _getProxiedUrl(_coverUrl);
   String get audioUrl => _getProxiedUrl(_audioUrl);
+  bool get isAppDownloadedSong =>
+      localPath != null &&
+      localPath!.isNotEmpty &&
+      _coverUrl.isNotEmpty;
+
+  bool get isExternalDeviceSong =>
+      localPath != null &&
+      localPath!.isNotEmpty &&
+      _coverUrl.isEmpty;
+
+  bool get isDeviceSong => isExternalDeviceSong;
 
   static String _getProxiedUrl(String url) {
     if (kIsWeb && url.startsWith('http') && !url.contains('localhost:5000')) {

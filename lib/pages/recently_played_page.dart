@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'dart:math';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:muzik_app/providers/song_provider.dart';
@@ -571,23 +572,35 @@ class _RecentlyPlayedPageState extends State<RecentlyPlayedPage> {
             child: Row(children: [
               // Oval Albüm Kapağı
               SizedBox(
-                width: 71,
-                height: 40,
+                width: song.isDeviceSong ? 56 : 71,
+                height: song.isDeviceSong ? 56 : 40,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: song.coverUrl.isEmpty
-                      ? DeviceCoverPlaceholder(
-                          logoColor: Theme.of(context).primaryColor,
-                          borderRadius: 4,
-                        )
-                      : CachedNetworkImage(
-                          imageUrl: song.coverUrl,
+                  child: song.localImagePath != null &&
+                          File(song.localImagePath!).existsSync()
+                      ? Image.file(
+                          File(song.localImagePath!),
                           fit: BoxFit.cover,
-                          errorWidget: (c, u, e) => DeviceCoverPlaceholder(
+                          errorBuilder: (c, e, s) =>
+                              DeviceCoverPlaceholder(
                             logoColor: Theme.of(context).primaryColor,
                             borderRadius: 4,
                           ),
-                        ),
+                        )
+                      : song.coverUrl.isEmpty
+                          ? DeviceCoverPlaceholder(
+                              logoColor: Theme.of(context).primaryColor,
+                              borderRadius: 4,
+                            )
+                          : CachedNetworkImage(
+                              imageUrl: song.coverUrl,
+                              fit: BoxFit.cover,
+                              errorWidget: (c, u, e) =>
+                                  DeviceCoverPlaceholder(
+                                logoColor: Theme.of(context).primaryColor,
+                                borderRadius: 4,
+                              ),
+                            ),
                 ),
               ),
 

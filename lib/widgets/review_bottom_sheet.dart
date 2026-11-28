@@ -9,7 +9,6 @@ import 'package:muzik_app/utils/responsive.dart';
 class ReviewBottomSheet {
   static Future<void> show(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
-    // Kullanıcı sheet açıkken kapatırsa hemen bir sonraki girişte tekrar açılmaması için sayacı sıfırla
     await prefs.setInt('app_launch_count', 0);
 
     if (!context.mounted) return;

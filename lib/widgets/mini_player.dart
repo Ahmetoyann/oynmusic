@@ -198,12 +198,14 @@ class _MiniPlayerState extends State<MiniPlayer> {
   ) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = Responsive.isTabletOrLandscape(context);
-    final double playerWidth = isWide
-        ? math.min(screenWidth * 0.9, 700.0)
-        : screenWidth * 0.95;
+    final double playerWidth =
+        isWide ? math.min(screenWidth * 0.9, 700.0) : screenWidth * 0.95;
     final isSpotify = song.coverUrl.contains('spotifycdn.com') ||
         song.coverUrl.contains('scdn.co');
-    final double coverWidth = isSpotify ? 44.0 : 78.0;
+    final double coverWidth =
+        isSpotify ? 44.0 : (song.isDeviceSong ? 44.0 : 78.0);
+    final double coverHeight =
+        isSpotify ? 44.0 : (song.isDeviceSong ? 44.0 : 44.0);
 
     return Align(
       alignment: Alignment.bottomCenter,
@@ -259,7 +261,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                       ).existsSync())
                                   ? Image.file(
                                       File(song.localImagePath!),
-                                      height: 44,
+                                      height: coverHeight,
                                       width: coverWidth,
                                       fit: BoxFit.cover,
                                       cacheHeight: 150,
@@ -270,7 +272,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                       ) =>
                                           DeviceCoverPlaceholder(
                                         width: coverWidth,
-                                        height: 44,
+                                        height: coverHeight,
                                         borderRadius: 4,
                                         logoColor:
                                             Theme.of(context).primaryColor,
@@ -279,21 +281,21 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                   : (song.coverUrl.isEmpty)
                                       ? DeviceCoverPlaceholder(
                                           width: coverWidth,
-                                          height: 44,
+                                          height: coverHeight,
                                           borderRadius: 4,
                                           logoColor:
                                               Theme.of(context).primaryColor,
                                         )
                                       : CachedNetworkImage(
                                           imageUrl: song.coverUrl,
-                                          height: 44,
+                                          height: coverHeight,
                                           width: coverWidth,
                                           fit: BoxFit.cover,
                                           memCacheHeight: 150,
                                           errorWidget: (context, url, error) =>
                                               DeviceCoverPlaceholder(
                                             width: coverWidth,
-                                            height: 44,
+                                            height: coverHeight,
                                             borderRadius: 4,
                                             logoColor:
                                                 Theme.of(context).primaryColor,
@@ -550,7 +552,10 @@ class _FloatingMiniPlayerState extends State<_FloatingMiniPlayer> {
 
     final isSpotify = song.coverUrl.contains('spotifycdn.com') ||
         song.coverUrl.contains('scdn.co');
-    final double coverWidth = isSpotify ? 45.0 : 80.0;
+    final double coverWidth =
+        isSpotify ? 45.0 : (song.isDeviceSong ? 45.0 : 80.0);
+    final double coverHeight =
+        isSpotify ? 45.0 : (song.isDeviceSong ? 45.0 : 45.0);
 
     _updateColor(song);
     final glowColor = _dominantColor ?? Theme.of(context).primaryColor;
@@ -622,14 +627,14 @@ class _FloatingMiniPlayerState extends State<_FloatingMiniPlayer> {
                                       ? Image.file(
                                           File(song.localImagePath!),
                                           width: coverWidth,
-                                          height: 45,
+                                          height: coverHeight,
                                           fit: BoxFit.cover,
                                           cacheHeight: 200,
                                           errorBuilder:
                                               (context, error, stackTrace) =>
                                                   DeviceCoverPlaceholder(
                                             width: coverWidth,
-                                            height: 45,
+                                            height: coverHeight,
                                             borderRadius: 4,
                                             logoColor:
                                                 Theme.of(context).primaryColor,
@@ -638,7 +643,7 @@ class _FloatingMiniPlayerState extends State<_FloatingMiniPlayer> {
                                       : (song.coverUrl.isEmpty)
                                           ? DeviceCoverPlaceholder(
                                               width: coverWidth,
-                                              height: 45,
+                                              height: coverHeight,
                                               borderRadius: 4,
                                               logoColor: Theme.of(context)
                                                   .primaryColor,
@@ -646,7 +651,7 @@ class _FloatingMiniPlayerState extends State<_FloatingMiniPlayer> {
                                           : CachedNetworkImage(
                                               imageUrl: song.coverUrl,
                                               width: coverWidth,
-                                              height: 45,
+                                              height: coverHeight,
                                               fit: BoxFit.cover,
                                               memCacheHeight: 200,
                                               errorWidget: (
@@ -656,7 +661,7 @@ class _FloatingMiniPlayerState extends State<_FloatingMiniPlayer> {
                                               ) =>
                                                   DeviceCoverPlaceholder(
                                                 width: coverWidth,
-                                                height: 45,
+                                                height: coverHeight,
                                                 borderRadius: 4,
                                                 logoColor: Theme.of(context)
                                                     .primaryColor,
