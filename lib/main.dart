@@ -21,7 +21,6 @@ import 'package:muzik_app/providers/auth_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:muzik_app/firebase_options.dart'; // Dosyayı import edin
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:muzik_app/pages/login_page.dart';
 import 'package:muzik_app/pages/player_page.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -53,7 +52,9 @@ final GlobalKey<DownloadsPageState> downloadsPageKey =
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   // Arkaplanda gelen bildirim işlemleri
 }
 
@@ -101,11 +102,6 @@ void main() async {
 
   if (Platform.isAndroid || Platform.isIOS) {
     MobileAds.instance.initialize();
-  }
-  try {
-    await dotenv.load(fileName: "youtubeapi.env");
-  } catch (e) {
-    debugPrint("Env dosyası yüklenemedi: $e");
   }
   try {
     await Firebase.initializeApp(
