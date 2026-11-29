@@ -7,6 +7,7 @@ import 'package:muzik_app/providers/song_provider.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
 import 'package:muzik_app/widgets/custom_bottom_sheet.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:muzik_app/utils/responsive.dart';
 
@@ -286,8 +287,7 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
           decoration: InputDecoration(
             hintText: langProvider.t('email'),
             hintStyle: TextStyle(color: Colors.grey.shade500),
-            prefixIcon:
-                Icon(Icons.email_outlined, color: Colors.grey.shade400),
+            prefixIcon: Icon(Icons.email_outlined, color: Colors.grey.shade400),
             filled: true,
             fillColor: Colors.white.withOpacity(0.05),
             border: OutlineInputBorder(
@@ -304,13 +304,10 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
           decoration: InputDecoration(
             hintText: langProvider.t('password'),
             hintStyle: TextStyle(color: Colors.grey.shade500),
-            prefixIcon:
-                Icon(Icons.lock_outline, color: Colors.grey.shade400),
+            prefixIcon: Icon(Icons.lock_outline, color: Colors.grey.shade400),
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_off
-                    : Icons.visibility,
+                _obscurePassword ? Icons.visibility_off : Icons.visibility,
                 color: Colors.grey.shade400,
               ),
               onPressed: () =>
@@ -348,8 +345,8 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
               onPressed: () => _showForgotPasswordBottomSheet(context),
               child: Text(
                 langProvider.t('forgot_password'),
-                style: TextStyle(
-                    color: primaryColor, fontWeight: FontWeight.bold),
+                style:
+                    TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -373,8 +370,8 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
               },
               child: Text(
                 langProvider.t('register'),
-                style: TextStyle(
-                    color: primaryColor, fontWeight: FontWeight.bold),
+                style:
+                    TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -423,22 +420,9 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
                           children: [
                             const BackButton(color: Colors.white),
                             const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.05),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: primaryColor.withOpacity(0.3),
-                                  width: 2,
-                                ),
-                              ),
-                              child: Image.asset(
-                                'assets/icon/OYN_ana_logo_seffaf.png',
-                                height: 60,
-                                width: 60,
-                                color: primaryColor,
-                              ),
+                            const BrandLogo(
+                              height: 100,
+                              width: 100,
                             ),
                             const SizedBox(height: 20),
                             Text(

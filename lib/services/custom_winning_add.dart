@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -7,7 +8,9 @@ import 'package:provider/provider.dart';
 import 'package:muzik_app/providers/song_provider.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
+import 'package:muzik_app/widgets/premium_coin_reward_dialog.dart';
 import 'package:muzik_app/utils/responsive.dart';
+import 'package:muzik_app/utils/ad_coin_reward.dart';
 
 class CustomWinningAd {
   // Singleton yapısı
@@ -51,6 +54,7 @@ class CustomWinningAd {
       return;
     }
 
+    var rewardGranted = false;
     _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
@@ -68,6 +72,8 @@ class CustomWinningAd {
 
     _rewardedAd!.show(
       onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
+        if (rewardGranted) return;
+        rewardGranted = true;
         onEarnedReward();
       },
     );
@@ -75,7 +81,6 @@ class CustomWinningAd {
 
   // Modern Jeton Bakiyesi ve Reklam İzleme Tam Ekranı
   static void showCoinScreen(BuildContext context) {
-    final primaryColor = Theme.of(context).primaryColor;
     bool isLoadingAd = false;
 
     Navigator.push(
@@ -110,7 +115,7 @@ class CustomWinningAd {
                               width: 100,
                               height: 100,
                               fit: BoxFit.contain),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 16),
                           Text(
                             langProvider.t('coin_balance'),
                             style: const TextStyle(
@@ -128,20 +133,150 @@ class CustomWinningAd {
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 20),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 48),
-                            child: Text(
-                              langProvider.t('coin_info_text'),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.grey.shade400,
-                                fontSize: 14,
-                                height: 1.5,
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.035),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Theme.of(context)
+                                      .primaryColor
+                                      .withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.casino_rounded,
+                                        color: Theme.of(context).primaryColor,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        langProvider.t('ad_reward_chances'),
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Icon(
+                                        Icons.auto_awesome_rounded,
+                                        color: Theme.of(context)
+                                            .primaryColor
+                                            .withValues(alpha: 0.7),
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Table(
+                                    columnWidths: const {
+                                      0: FlexColumnWidth(2),
+                                      1: FlexColumnWidth(1),
+                                    },
+                                    defaultVerticalAlignment:
+                                        TableCellVerticalAlignment.middle,
+                                    border: TableBorder(
+                                      horizontalInside: BorderSide(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.08),
+                                      ),
+                                    ),
+                                    children: [
+                                      TableRow(
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .primaryColor
+                                              .withValues(alpha: 0.12),
+                                        ),
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                            child: Text(
+                                              langProvider.t('reward'),
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                            child: Text(
+                                              langProvider.t('probability'),
+                                              textAlign: TextAlign.end,
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      for (final tier in adCoinRewardTiers)
+                                        TableRow(
+                                          children: [
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 6,
+                                              ),
+                                              child: Text(
+                                                '${tier.coins} ${langProvider.t('coins')}',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 6,
+                                              ),
+                                              child: Text(
+                                                adCoinRewardProbabilityLabel(
+                                                  tier,
+                                                  langProvider.currentLanguage,
+                                                ),
+                                                textAlign: TextAlign.end,
+                                                style: TextStyle(
+                                                  color: Theme.of(context)
+                                                      .primaryColor,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 6),
                           TextButton.icon(
                             onPressed: () =>
                                 _showCoinHistoryScreen(pageContext, provider),
@@ -183,130 +318,36 @@ class CustomWinningAd {
                                             setState(() => isLoadingAd = true);
                                             CustomWinningAd.instance.showAd(
                                               onEarnedReward: () {
-                                                provider.addCoins(4,
-                                                    reason: langProvider.t(
-                                                        'ad_viewed')); // +4 Jeton Ekle
-                                                showDialog(
-                                                    context: pageContext,
-                                                    barrierDismissible: false,
-                                                    builder: (ctx) {
-                                                      return AlertDialog(
-                                                        backgroundColor: Colors
-                                                            .grey.shade900,
-                                                        shape: RoundedRectangleBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        20)),
-                                                        content: Column(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          children: [
-                                                            const Icon(
-                                                                Icons
-                                                                    .card_giftcard_rounded,
-                                                                color: Colors
-                                                                    .amber,
-                                                                size: 64),
-                                                            const SizedBox(
-                                                                height: 16),
-                                                            Text(
-                                                                langProvider.t(
-                                                                    'compliments_coins'),
-                                                                style: const TextStyle(
-                                                                    color: Colors
-                                                                        .white,
-                                                                    fontSize:
-                                                                        20,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold)),
-                                                            const SizedBox(
-                                                                height: 8),
-                                                            Text(
-                                                                langProvider.t(
-                                                                    'earned_4_coins'),
-                                                                textAlign:
-                                                                    TextAlign
-                                                                        .center,
-                                                                style: const TextStyle(
-                                                                    color: Colors
-                                                                        .white70,
-                                                                    fontSize:
-                                                                        14)),
-                                                            const SizedBox(
-                                                                height: 24),
-                                                            SizedBox(
-                                                              width: double
-                                                                  .infinity,
-                                                              height: 50,
-                                                              child: ClipRRect(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            16),
-                                                                child:
-                                                                    BackdropFilter(
-                                                                  filter: ImageFilter
-                                                                      .blur(
-                                                                          sigmaX:
-                                                                              10,
-                                                                          sigmaY:
-                                                                              10),
-                                                                  child:
-                                                                      InkWell(
-                                                                    onTap: () {
-                                                                      Navigator
-                                                                          .pop(
-                                                                              ctx);
-                                                                    },
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            16),
-                                                                    child:
-                                                                        Container(
-                                                                      decoration:
-                                                                          BoxDecoration(
-                                                                        color: Theme.of(context)
-                                                                            .primaryColor
-                                                                            .withOpacity(0.2),
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(16),
-                                                                        border:
-                                                                            Border.all(
-                                                                          color: Theme.of(context)
-                                                                              .primaryColor
-                                                                              .withOpacity(0.5),
-                                                                          width:
-                                                                              1.5,
-                                                                        ),
-                                                                      ),
-                                                                      child:
-                                                                          Center(
-                                                                        child:
-                                                                            Text(
-                                                                          langProvider
-                                                                              .t('ok'),
-                                                                          style:
-                                                                              TextStyle(
-                                                                            fontSize:
-                                                                                16,
-                                                                            fontWeight:
-                                                                                FontWeight.bold,
-                                                                            color:
-                                                                                Theme.of(context).primaryColor,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
+                                                final coinReward =
+                                                    adCoinRewardForRoll(
+                                                  Random.secure().nextInt(
+                                                      adCoinRewardRollCount),
+                                                );
+                                                provider.addCoins(coinReward,
+                                                    reason: langProvider
+                                                        .t('ad_viewed'));
+                                                showDialog<void>(
+                                                  context: pageContext,
+                                                  barrierDismissible: false,
+                                                  barrierColor: Colors.black
+                                                      .withValues(alpha: 0.84),
+                                                  builder: (_) =>
+                                                      PremiumCoinRewardDialog(
+                                                    coins: coinReward,
+                                                    coinsLabel:
+                                                        langProvider.t('coins'),
+                                                    title: langProvider
+                                                        .t('reward_unlocked'),
+                                                    announcement: langProvider
+                                                        .t('earned_random_coins')
+                                                        .replaceFirst(
+                                                          '%s',
+                                                          '$coinReward',
                                                         ),
-                                                      );
-                                                    });
+                                                    confirmLabel:
+                                                        langProvider.t('ok'),
+                                                  ),
+                                                );
                                               },
                                               onAdClosed: () {
                                                 setState(

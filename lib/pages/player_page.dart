@@ -21,6 +21,7 @@ import 'package:text_scroll/text_scroll.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:muzik_app/widgets/device_cover_placeholder.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:muzik_app/pages/artist_detail_page.dart';
 import 'package:muzik_app/widgets/mini_player.dart';
 import 'package:muzik_app/widgets/current_artist_box.dart';
@@ -385,8 +386,14 @@ class _PlayerPageState extends State<PlayerPage> {
                                             errorWidget: (context, url,
                                                     error) =>
                                                 DeviceCoverPlaceholder(
-                                                    width: currentSong.isDeviceSong ? 56 : 71,
-                                                    height: currentSong.isDeviceSong ? 56 : 40,
+                                                    width:
+                                                        currentSong.isDeviceSong
+                                                            ? 56
+                                                            : 71,
+                                                    height:
+                                                        currentSong.isDeviceSong
+                                                            ? 56
+                                                            : 40,
                                                     borderRadius: 6,
                                                     logoColor: Theme.of(context)
                                                         .primaryColor),
@@ -508,8 +515,14 @@ class _PlayerPageState extends State<PlayerPage> {
                                                   errorWidget: (context, url,
                                                           error) =>
                                                       DeviceCoverPlaceholder(
-                                                          width: song.isDeviceSong ? 56 : 71,
-                                                          height: song.isDeviceSong ? 56 : 40,
+                                                          width:
+                                                              song.isDeviceSong
+                                                                  ? 56
+                                                                  : 71,
+                                                          height:
+                                                              song.isDeviceSong
+                                                                  ? 56
+                                                                  : 40,
                                                           borderRadius: 6,
                                                           logoColor: Theme.of(
                                                                   context)
@@ -1135,11 +1148,9 @@ class _PlayerPageState extends State<PlayerPage> {
                           Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: Center(
-                              child: Image.asset(
-                                'assets/icon/OYN_ana_logo_seffaf.png',
+                              child: const BrandLogo(
                                 width: 22,
                                 height: 22,
-                                color: const Color(0xFF1DB954),
                               ),
                             ),
                           ),
@@ -1487,8 +1498,12 @@ class _PlayerPageState extends State<PlayerPage> {
                                                 errorWidget:
                                                     (context, url, error) =>
                                                         DeviceCoverPlaceholder(
-                                                  width: song.isDeviceSong ? 56 : 71,
-                                                  height: song.isDeviceSong ? 56 : 40,
+                                                  width: song.isDeviceSong
+                                                      ? 56
+                                                      : 71,
+                                                  height: song.isDeviceSong
+                                                      ? 56
+                                                      : 40,
                                                   borderRadius: 6,
                                                   logoColor: Theme.of(context)
                                                       .primaryColor,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:muzik_app/providers/auth_provider.dart';
 import 'package:muzik_app/providers/song_provider.dart';
 import 'package:muzik_app/widgets/google_logo_painter.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:provider/provider.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/pages/email_login_page.dart';
@@ -58,29 +59,9 @@ class _LoginPageState extends State<LoginPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: EdgeInsets.all(isTablet ? 36 : 32),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: primaryColor.withOpacity(0.3),
-              width: 2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: primaryColor.withOpacity(0.2),
-                blurRadius: 30,
-                spreadRadius: 5,
-              ),
-            ],
-          ),
-          child: Image.asset(
-            'assets/icon/OYN_ana_logo_seffaf.png',
-            height: isTablet ? 110 : 90,
-            width: isTablet ? 110 : 90,
-            color: primaryColor,
-          ),
+        BrandLogo(
+          height: isTablet ? 180 : 154,
+          width: isTablet ? 180 : 154,
         ),
         SizedBox(height: isTablet ? 24 : 28),
         Text(
@@ -165,8 +146,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildGoogleButton(
-      BuildContext context, LanguageProvider langProvider,
+  Widget _buildGoogleButton(BuildContext context, LanguageProvider langProvider,
       {double? width}) {
     return Center(
       child: ClipRRect(
@@ -180,13 +160,10 @@ class _LoginPageState extends State<LoginPage> {
                 : () async {
                     setState(() => _isLoading = true);
                     try {
-                      final user = await context
-                          .read<AuthProvider>()
-                          .signInWithGoogle();
+                      final user =
+                          await context.read<AuthProvider>().signInWithGoogle();
                       if (mounted && user != null) {
-                        context
-                            .read<SongProvider>()
-                            .fetchSongsFromApi();
+                        context.read<SongProvider>().fetchSongsFromApi();
                         if (Navigator.canPop(context)) {
                           Navigator.pop(context);
                         }
@@ -267,8 +244,8 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildRegisterButton(BuildContext context, Color primaryColor,
-      LanguageProvider langProvider) {
+  Widget _buildRegisterButton(
+      BuildContext context, Color primaryColor, LanguageProvider langProvider) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -281,8 +258,7 @@ class _LoginPageState extends State<LoginPage> {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
               color: primaryColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(30),

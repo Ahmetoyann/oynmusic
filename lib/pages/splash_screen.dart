@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:muzik_app/main.dart';
-
+import 'package:muzik_app/widgets/brand_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,6 +15,7 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _opacityAnimation;
+  late Animation<double> _petekRotationAnimation;
   late Animation<double> _textOpacityAnimation;
   late Animation<Offset> _textSlideAnimation;
   late Animation<double> _sloganOpacityAnimation;
@@ -39,6 +40,13 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.0, 0.4, curve: Curves.easeIn),
+      ),
+    );
+
+    _petekRotationAnimation = Tween<double>(begin: -0.55, end: 0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.65, curve: Curves.easeOutBack),
       ),
     );
 
@@ -72,8 +80,6 @@ class _SplashScreenState extends State<SplashScreen>
       });
     });
   }
-
-
 
   void _navigateToHome() {
     if (mounted) {
@@ -121,13 +127,48 @@ class _SplashScreenState extends State<SplashScreen>
                     opacity: _opacityAnimation.value,
                     child: Transform.scale(
                       scale: _scaleAnimation.value,
-                      child: Container(
-                        decoration: BoxDecoration(shape: BoxShape.circle),
-                        child: Image.asset(
-                          'assets/icon/OYN_ana_logo_seffaf.png',
-                          height: 160,
-                          width: 160,
-                          color: primaryColor,
+                      child: SizedBox(
+                        width: 196,
+                        height: 196,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Transform.rotate(
+                              angle: _petekRotationAnimation.value,
+                              child: SizedBox(
+                                width: 190,
+                                height: 190,
+                                child: Stack(
+                                  children: [
+                                    _petekCell(top: 0, left: 87),
+                                    _petekCell(top: 41, right: 9),
+                                    _petekCell(bottom: 41, right: 9),
+                                    _petekCell(bottom: 0, left: 87),
+                                    _petekCell(bottom: 41, left: 9),
+                                    _petekCell(top: 41, left: 9),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 166,
+                              height: 166,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: petekGold.withValues(alpha: 0.22),
+                                    blurRadius: 28,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: const BrandLogo(
+                                width: 166,
+                                height: 166,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -149,7 +190,7 @@ class _SplashScreenState extends State<SplashScreen>
                       shadows: [
                         Shadow(
                           blurRadius: 10.0,
-                          color: primaryColor.withOpacity(0.3),
+                          color: primaryColor.withValues(alpha: 0.3),
                           offset: const Offset(0, 2),
                         ),
                       ],
@@ -164,7 +205,7 @@ class _SplashScreenState extends State<SplashScreen>
                   "Müziğin Ritmi",
                   style: TextStyle(
                     fontSize: 16,
-                    color: primaryColor.withOpacity(0.7),
+                    color: primaryColor.withValues(alpha: 0.7),
                     letterSpacing: 4,
                     fontWeight: FontWeight.w300,
                   ),
@@ -173,6 +214,21 @@ class _SplashScreenState extends State<SplashScreen>
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _petekCell(
+      {double? top, double? right, double? bottom, double? left}) {
+    return Positioned(
+      top: top,
+      right: right,
+      bottom: bottom,
+      left: left,
+      child: const Icon(
+        Icons.hexagon_outlined,
+        size: 16,
+        color: petekGold,
       ),
     );
   }

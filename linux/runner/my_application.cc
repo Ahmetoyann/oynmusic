@@ -1,5 +1,6 @@
 #include "my_application.h"
 
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -25,6 +26,17 @@ static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
+  GError* icon_error = nullptr;
+  GdkPixbuf* app_icon = gdk_pixbuf_new_from_resource(
+      "/com/oyn/music/oyn_petek_app_icon.png", &icon_error);
+  if (app_icon != nullptr) {
+    gtk_window_set_icon(window, app_icon);
+    g_object_unref(app_icon);
+  } else {
+    g_warning("Failed to load app icon: %s",
+              icon_error != nullptr ? icon_error->message : "unknown error");
+    g_clear_error(&icon_error);
+  }
 
   // Use a header bar when running in GNOME as this is the common style used
   // by applications and is the setup most users will be using (e.g. Ubuntu

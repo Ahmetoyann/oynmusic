@@ -90,9 +90,21 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
+  web:
+    generate: true
+    image_path: "assets/icon/oyn_petek_ana_logo_transparent.png"
+    background_color: "#000000"
+    theme_color: "#000000"
+  windows:
+    generate: true
+    image_path: "assets/icon/oyn_petek_ana_logo_transparent.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/icon/oyn_petek_ana_logo_transparent.png"
   adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: "assets/icon/OYN_ana_logo_seffaf.png"
-  image_path: "assets/icon/OYN_ana_logo_seffaf.png"
+  adaptive_icon_foreground: "assets/icon/oyn_petek_ana_logo_transparent.png"
+  image_path: "assets/icon/oyn_petek_ana_logo_transparent.png"
   remove_alpha_ios: true
   
 
@@ -108,7 +120,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/icon/OYN_ana_logo_seffaf.png
+    - assets/icon/oyn_petek_ana_logo_transparent.png
     - assets/icon/google-g-logo-icon-11609362962anodywxeaz.png 
     - assets/trend_menu_icons/jeton_processed.png
     

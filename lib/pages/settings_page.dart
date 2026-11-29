@@ -11,6 +11,7 @@ import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/widgets/custom_bottom_sheet.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
 import 'package:muzik_app/widgets/custom_app_bar.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:muzik_app/custom_icons.dart';
 import 'package:muzik_app/widgets/mini_player.dart';
 import 'package:muzik_app/pages/player_page.dart';
@@ -572,11 +573,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   ListTile(
                     leading: _buildLeadingIcon(
                       Colors.black,
-                      Image.asset(
-                        'assets/icon/OYN_ana_logo_seffaf.png',
+                      const BrandLogo(
                         width: 24,
                         height: 24,
-                        color: Colors.white,
                       ),
                     ),
                     title: Text(

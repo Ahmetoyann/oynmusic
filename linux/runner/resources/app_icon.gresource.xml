@@ -1,0 +1,5 @@
+<gresources>
+  <gresource prefix="/com/oyn/music">
+    <file>oyn_petek_app_icon.png</file>
+  </gresource>
+</gresources>

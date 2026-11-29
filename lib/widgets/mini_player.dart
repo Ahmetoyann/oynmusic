@@ -12,6 +12,7 @@ import 'package:muzik_app/custom_icons.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:muzik_app/widgets/device_cover_placeholder.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:muzik_app/utils/responsive.dart';
 
@@ -348,11 +349,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                 mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Image.asset(
-                                    'assets/icon/OYN_ana_logo_seffaf.png',
+                                  const BrandLogo(
                                     height: 22,
                                     width: 22,
-                                    color: Colors.green,
                                   ),
                                   const SizedBox(height: 2),
                                   Text(

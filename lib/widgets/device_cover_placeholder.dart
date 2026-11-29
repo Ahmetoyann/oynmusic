@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 
 /// Reusable placeholder for device/local song covers.
 /// Use `DeviceCoverPlaceholder(width: 100, height: 100)` or leave sizes null
@@ -29,12 +30,9 @@ class DeviceCoverPlaceholder extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Center(
-        child: Image.asset(
-          'assets/icon/OYN_ana_logo_seffaf.png',
-          color: logoColor,
+        child: BrandLogo(
           width: (width ?? 48) * 0.6,
           height: (height ?? 48) * 0.6,
-          fit: BoxFit.contain,
         ),
       ),
     );

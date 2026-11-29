@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:muzik_app/providers/auth_provider.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
+import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:muzik_app/utils/responsive.dart';
 
@@ -286,7 +287,10 @@ class _RegisterPageState extends State<RegisterPage> {
       Color primaryColor, LanguageProvider langProvider) {
     final steps = [
       {'title': langProvider.t('first_name'), 'icon': Icons.person_outline},
-      {'title': langProvider.t('your_dob'), 'icon': Icons.calendar_today_outlined},
+      {
+        'title': langProvider.t('your_dob'),
+        'icon': Icons.calendar_today_outlined
+      },
       {'title': langProvider.t('your_email'), 'icon': Icons.email_outlined},
       {'title': langProvider.t('password'), 'icon': Icons.lock_outline},
     ];
@@ -341,8 +345,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         : (isCompleted
                             ? Colors.grey.shade300
                             : Colors.grey.shade600),
-                    fontWeight:
-                        isActive ? FontWeight.bold : FontWeight.w500,
+                    fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
                     fontSize: 15,
                   ),
                 ),
@@ -354,8 +357,8 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _buildTabletLayout(BuildContext context, Color primaryColor,
-      LanguageProvider langProvider) {
+  Widget _buildTabletLayout(
+      BuildContext context, Color primaryColor, LanguageProvider langProvider) {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
@@ -401,11 +404,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             const SizedBox(height: 12),
                             Row(
                               children: [
-                                Image.asset(
-                                  'assets/icon/OYN_ana_logo_seffaf.png',
+                                const BrandLogo(
                                   height: 36,
                                   width: 36,
-                                  color: primaryColor,
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
@@ -449,8 +450,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               height: 320,
                               child: PageView(
                                 controller: _pageController,
-                                physics:
-                                    const NeverScrollableScrollPhysics(),
+                                physics: const NeverScrollableScrollPhysics(),
                                 onPageChanged: (idx) =>
                                     setState(() => _currentPage = idx),
                                 children: [
