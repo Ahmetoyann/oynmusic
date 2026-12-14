@@ -844,6 +844,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
           Scaffold(
             appBar: LimitedWidthAppBar(
               child: CustomAppBar(
+                scrollController: _scrollController,
                 showLeading: canPopNavigator,
                 title: _isSelectionMode
                     ? '${_selectedSongs.length} Seçildi'

@@ -16,6 +16,7 @@ import 'package:muzik_app/pages/login_page.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:muzik_app/widgets/custom_search_bar.dart';
+import 'package:muzik_app/widgets/custom_app_bar.dart';
 import 'package:muzik_app/utils/string_extensions.dart';
 import 'package:muzik_app/utils/responsive.dart';
 
@@ -272,13 +273,12 @@ class _ArtistDetailPageState extends State<ArtistDetailPage>
                   parent: AlwaysScrollableScrollPhysics()),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
-                SliverAppBar(
+                CustomSliverAppBar(
+                  scrollController: _scrollController,
                   expandedHeight: 440.0,
                   pinned: true,
                   stretch: true,
                   backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                  surfaceTintColor: Colors.transparent,
-                  scrolledUnderElevation: 0,
                   title: Text(
                     _showStickyPlayButton ? widget.artistName : '',
                     maxLines: 1,

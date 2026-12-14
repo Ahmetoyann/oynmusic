@@ -200,13 +200,12 @@ class _FolderDetailPageState extends State<FolderDetailPage>
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
-                  SliverAppBar(
+                  CustomSliverAppBar(
+                    scrollController: _scrollController,
                     expandedHeight: 440.0,
                     pinned: true,
                     stretch: true,
                     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                    surfaceTintColor: Colors.transparent,
-                    scrolledUnderElevation: 0,
                     leading: (_isSelectionMode || _isReorderMode)
                         ? Center(
                             child: Container(
