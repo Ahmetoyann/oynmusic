@@ -24,8 +24,12 @@ class PlayBillingService extends ChangeNotifier {
   static const productId = 'oynmusic_premium';
   static const monthlyBasePlanId = 'monthly';
   static const _packageName = 'com.ahmed.oyn_music';
-  static const _workerEndpoint =
-      String.fromEnvironment('PLAY_BILLING_WORKER_URL');
+  static const _defaultWorkerEndpoint =
+      'https://oynmusic.ahmedoyan101.workers.dev/verifyPlaySubscription';
+  static const _workerEndpoint = String.fromEnvironment(
+    'PLAY_BILLING_WORKER_URL',
+    defaultValue: _defaultWorkerEndpoint,
+  );
   static const _tokenStoragePrefix = 'verified_play_purchase_token_';
   static const _expiryStoragePrefix = 'verified_play_expiry_ms_';
 
@@ -35,6 +39,7 @@ class PlayBillingService extends ChangeNotifier {
 
   StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
   Future<void> _purchaseUpdateQueue = Future<void>.value();
+  final List<PurchaseDetails> _deferredPurchases = <PurchaseDetails>[];
   Timer? _expiryTimer;
   ProductDetails? _monthlyProduct;
   String? _firebaseUserId;
@@ -163,6 +168,11 @@ class PlayBillingService extends ChangeNotifier {
     }
 
     await _loadCachedEntitlement(userId);
+    if (_deferredPurchases.isNotEmpty) {
+      final pending = List<PurchaseDetails>.from(_deferredPurchases);
+      _deferredPurchases.clear();
+      _queuePurchaseUpdates(pending);
+    }
     await _refreshCurrentUser();
   }
 
@@ -355,6 +365,14 @@ class PlayBillingService extends ChangeNotifier {
     final purchaseToken =
         purchase.verificationData.serverVerificationData.trim();
     if (userId == null) {
+      final alreadyDeferred = _deferredPurchases.any(
+        (item) =>
+            item.verificationData.serverVerificationData.trim() ==
+            purchaseToken,
+      );
+      if (!alreadyDeferred && purchaseToken.isNotEmpty) {
+        _deferredPurchases.add(purchase);
+      }
       _isPurchasing = false;
       _issue = PremiumBillingIssue.loginRequired;
       _notifyListeners();
@@ -371,8 +389,10 @@ class PlayBillingService extends ChangeNotifier {
     _issue = null;
     _notifyListeners();
     try {
-      await _verifyPurchaseToken(purchaseToken, userId);
-      await _completePurchaseIfNeeded(purchase);
+      final isActive = await _verifyPurchaseToken(purchaseToken, userId);
+      if (isActive) {
+        await _completePurchaseIfNeeded(purchase);
+      }
     } catch (error) {
       debugPrint('Google Play purchase verification failed: $error');
       _issue = PremiumBillingIssue.verificationFailed;

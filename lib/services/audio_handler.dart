@@ -217,7 +217,19 @@ class MyAudioHandler extends BaseAudioHandler {
       } else {
         audioUri = Uri.file(uri);
       }
-      await player.setAudioSource(AudioSource.uri(audioUri, headers: headers));
+      final audioSource = AudioSource.uri(audioUri, headers: headers);
+      final mimeType = audioUri.queryParameters['mime']?.toLowerCase();
+      final isMp4 = audioUri.path.toLowerCase().endsWith('.mp4') ||
+          (mimeType?.contains('mp4') ?? false);
+      final trackDuration = item.duration;
+      final source = Platform.isIOS &&
+              isMp4 &&
+              trackDuration != null &&
+              trackDuration.inMilliseconds > 0
+          ? ClippingAudioSource(child: audioSource, end: trackDuration)
+          : audioSource;
+
+      await player.setAudioSource(source);
       await _applyAudioEffectsToPlayer(player);
     } catch (e) {
       print("Oynatma hatası: $e");

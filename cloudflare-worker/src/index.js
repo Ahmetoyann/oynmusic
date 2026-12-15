@@ -11,6 +11,8 @@ const GOOGLE_PUBLISHER_SCOPE =
   'https://www.googleapis.com/auth/androidpublisher';
 const GOOGLE_SUBSCRIPTIONS_URL =
   `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/subscriptionsv2/tokens/`;
+const GOOGLE_SUBSCRIPTION_ACKNOWLEDGE_PREFIX =
+  `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/subscriptions/${PRODUCT_ID}/tokens/`;
 const MAX_BODY_BYTES = 8192;
 
 class VerificationDependencyError extends Error {}
@@ -237,6 +239,29 @@ async function createGoogleAccessToken(env) {
 
 let googleAccessTokenEmail;
 
+async function acknowledgePlaySubscription(purchaseToken, accessToken) {
+  try {
+    const response = await fetch(
+      `${GOOGLE_SUBSCRIPTION_ACKNOWLEDGE_PREFIX}${encodeURIComponent(purchaseToken)}:acknowledge`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      },
+    );
+    if (!response.ok) {
+      console.warn(
+        `Google Play subscription acknowledge failed: ${response.status}`,
+      );
+    }
+  } catch (error) {
+    console.warn('Google Play subscription acknowledge error:', error.message);
+  }
+}
+
 async function verifyPlaySubscription(purchaseToken, firebaseUid, env) {
   const accessToken = await createGoogleAccessToken(env);
   const response = await fetch(
@@ -260,7 +285,15 @@ async function verifyPlaySubscription(purchaseToken, firebaseUid, env) {
   if (linkedUid !== firebaseUid) {
     return null;
   }
-  return evaluatePlaySubscription(subscription, PRODUCT_ID);
+  const evaluation = evaluatePlaySubscription(subscription, PRODUCT_ID);
+  if (
+    evaluation.active &&
+    (subscription.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING' ||
+      subscription.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_UNSPECIFIED')
+  ) {
+    await acknowledgePlaySubscription(purchaseToken, accessToken);
+  }
+  return evaluation;
 }
 
 async function handleRequest(request, env) {
