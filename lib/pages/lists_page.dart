@@ -69,7 +69,7 @@ class _ListelerPageState extends State<ListelerPage> {
       appBar: LimitedWidthAppBar(
         child: CustomAppBar(
           title: langProvider.t('library'),
-          showLeading: false,
+          showLeading: true,
         ),
       ),
       body: Responsive.limitPageWidth(

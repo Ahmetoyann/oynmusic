@@ -54,6 +54,8 @@ android/app/build/
 ios/Pods/
 git init
 /notification/serviceAccountKey.json
+cloudflare-worker/node_modules/
+functions/node_modules/
 
 # Environment files
 youtubeapi.env

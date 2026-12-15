@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart'; // Dio paketini ekleyin
 import 'dart:ui';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,13 +14,13 @@ import 'package:muzik_app/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:muzik_app/providers/song_provider.dart';
 import 'package:muzik_app/models/song_model.dart';
-import 'package:muzik_app/pages/recently_played_page.dart';
-import 'package:muzik_app/pages/folder_detail_page.dart';
 import 'package:muzik_app/widgets/google_logo_painter.dart';
 import 'package:muzik_app/widgets/custom_bottom_sheet.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
 import 'package:muzik_app/widgets/custom_app_bar.dart';
+import 'package:muzik_app/widgets/premium_badge.dart';
 import 'package:muzik_app/pages/settings_page.dart';
+import 'package:muzik_app/pages/lists_page.dart';
 import 'package:muzik_app/custom_icons.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:muzik_app/pages/artist_detail_page.dart';
@@ -240,87 +241,93 @@ class _ProfilePageState extends State<ProfilePage>
       appBar: CustomAppBar(
         title: langProvider.t('profile'),
         showLeading: false,
-        actions: [
-          IconButton(
-            tooltip: langProvider.t('settings'),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const SettingsPage(),
-                ),
-              );
-            },
-            icon: const Icon(
-              Icons.settings,
-              color: Colors.white,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Center(
-              child: GestureDetector(
-                onTap: () => CustomWinningAd.showCoinScreen(context),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Theme.of(context).primaryColor.withOpacity(0.15),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+        leading: kDebugMode
+            ? Tooltip(
+                message: langProvider.t('premium_test_mode'),
+                child: Transform.scale(
+                  scale: 0.72,
+                  child: Switch(
+                    value: songProvider.isPremiumTestMode,
+                    onChanged: songProvider.setPremiumTestMode,
+                    activeColor: Theme.of(context).primaryColor,
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.white.withOpacity(0.25),
-                              Colors.white.withOpacity(0.1),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.2),
-                            width: 1.0,
-                          ),
+                ),
+              )
+            : null,
+        actions: [
+          if (songProvider.hasPremiumAccess)
+            const Padding(
+              padding: EdgeInsets.only(right: 16.0),
+              child: Center(child: PremiumBadge()),
+            ),
+          if (!songProvider.hasPremiumAccess)
+            Padding(
+              padding: const EdgeInsets.only(right: 16.0),
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => CustomWinningAd.showCoinScreen(context),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              Theme.of(context).primaryColor.withOpacity(0.15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TweenAnimationBuilder<double>(
-                              tween: Tween<double>(
-                                  begin: songProvider.coins.toDouble(),
-                                  end: songProvider.coins.toDouble()),
-                              duration: const Duration(milliseconds: 1200),
-                              curve: Curves.easeOutExpo,
-                              builder: (context, value, child) {
-                                return Text(
-                                  '${value.toInt()}',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.5,
-                                      fontSize: 14),
-                                );
-                              },
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withOpacity(0.25),
+                                Colors.white.withOpacity(0.1),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                            const SizedBox(width: 6),
-                            Image.asset(
-                                'assets/trend_menu_icons/jeton_processed.png',
-                                width: 18,
-                                height: 18,
-                                fit: BoxFit.contain),
-                          ],
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.2),
+                              width: 1.0,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                    begin: songProvider.coins.toDouble(),
+                                    end: songProvider.coins.toDouble()),
+                                duration: const Duration(milliseconds: 1200),
+                                curve: Curves.easeOutExpo,
+                                builder: (context, value, child) {
+                                  return Text(
+                                    '${value.toInt()}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                        fontSize: 14),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 6),
+                              Image.asset(
+                                  'assets/trend_menu_icons/jeton_processed.png',
+                                  width: 18,
+                                  height: 18,
+                                  fit: BoxFit.contain),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -328,7 +335,6 @@ class _ProfilePageState extends State<ProfilePage>
                 ),
               ),
             ),
-          ),
         ],
       ),
       body: Column(
@@ -496,124 +502,283 @@ class _ProfilePageState extends State<ProfilePage>
     return buildDefaultCover();
   }
 
-  Widget _buildStatCard(
+  Widget _buildProfileSectionTitle(
     BuildContext context,
-    String label,
-    num targetValue,
-    String Function(num) formatter,
-    String iconStr,
-    Color color,
-    BorderRadius borderRadius,
-    bool isLeftAlignment,
-    VoidCallback onTap,
+    String title,
+    IconData icon,
   ) {
-    final isGrey = color == Colors.grey;
-    final bgColor =
-        isGrey ? Colors.grey.shade800.withOpacity(0.3) : color.withOpacity(0.2);
-    final borderColor =
-        isGrey ? Colors.grey.shade400.withOpacity(0.3) : color.withOpacity(0.5);
-    final iconBgColor = Colors.grey.shade500.withOpacity(0.2);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+      child: Row(
+        children: [
+          Icon(icon, color: Theme.of(context).primaryColor, size: 20),
+          const SizedBox(width: 9),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-    return RepaintBoundary(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 15,
-                spreadRadius: 1,
+  Widget _buildProfileMetric({
+    required BuildContext context,
+    required String title,
+    required String value,
+    required String icon,
+    required VoidCallback onTap,
+    bool showDivider = false,
+  }) {
+    return Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+          onTap: onTap,
+          leading: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Center(
+              child: CustomIcons.svgIcon(
+                icon,
+                color: Theme.of(context).primaryColor,
+                size: 20,
+              ),
+            ),
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  color: Colors.grey.shade300,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.grey.shade600,
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: borderRadius,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: borderRadius,
-                border: Border.all(color: borderColor, width: 1.5),
+        ),
+        if (showDivider)
+          Divider(
+            height: 1,
+            indent: 70,
+            color: Colors.white.withValues(alpha: 0.07),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildLibraryPreviewRow({
+    required BuildContext context,
+    required String title,
+    required IconData icon,
+    required int itemCount,
+    required List<Widget> previews,
+    required String emptyMessage,
+  }) {
+    final accent = Theme.of(context).primaryColor;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: accent, size: 19),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              child: Stack(
+              if (itemCount > 3)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD8A43B).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '+${itemCount - 3}',
+                    style: const TextStyle(
+                      color: Color(0xFFFFD978),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 28),
+            child: itemCount == 0
+                ? Text(
+                    emptyMessage,
+                    style: TextStyle(
+                      color: Colors.grey.shade500,
+                      fontSize: 12,
+                    ),
+                  )
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: previews,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLibraryCard(
+    BuildContext context,
+    SongProvider provider,
+    LanguageProvider language,
+  ) {
+    final folders = provider.folders;
+    final favorites = provider.favoriteSongs;
+    final recentlyPlayed = provider.recentlyPlayed;
+    final followedArtists = provider.followedArtists;
+
+    Widget songPreview(Song song) {
+      final isDeviceSong = song.isDeviceSong;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(7),
+        child: SizedBox(
+          width: isDeviceSong ? 42 : 64,
+          height: isDeviceSong ? 42 : 36,
+          child: _buildSingleImage(song),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ListelerPage()),
+          ),
+          child: _buildSettingsCard(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Positioned(
-                    top: 0,
-                    left: isLeftAlignment ? 0 : null,
-                    right: isLeftAlignment ? null : 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: iconBgColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.1),
-                          width: 1,
-                        ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.library_music_rounded,
+                        color: Theme.of(context).primaryColor,
+                        size: 20,
                       ),
-                      child: CustomIcons.svgIcon(
-                        iconStr,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: Text(
-                      label,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    left: isLeftAlignment ? 0 : null,
-                    right: isLeftAlignment ? null : 0,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.black.withOpacity(0.3),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withOpacity(0.08),
-                            offset: const Offset(0, 1),
-                            blurRadius: 0,
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          language.t('library'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
                           ),
-                        ],
+                        ),
                       ),
-                      child: TweenAnimationBuilder<num>(
-                        tween: Tween<num>(begin: 0, end: targetValue),
-                        duration: const Duration(seconds: 2),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, value, child) {
-                          return Text(
-                            formatter(value),
-                            style: TextStyle(
-                              color: isGrey ? Colors.white : color,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.5,
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: Colors.grey.shade600,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Divider(color: Colors.white.withValues(alpha: 0.08)),
+                  _buildLibraryPreviewRow(
+                    context: context,
+                    title: language.t('my_playlists'),
+                    icon: Icons.queue_music_rounded,
+                    itemCount: folders.length,
+                    emptyMessage: language.t('no_playlists_yet'),
+                    previews: folders
+                        .take(3)
+                        .map(
+                          (folder) => ClipRRect(
+                            key: ValueKey(folder.name),
+                            borderRadius: BorderRadius.circular(7),
+                            child: SizedBox(
+                              width: 64,
+                              height: 36,
+                              child: _buildFolderGridCover(folder),
                             ),
-                          );
-                        },
-                      ),
-                    ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  Divider(color: Colors.white.withValues(alpha: 0.07)),
+                  _buildLibraryPreviewRow(
+                    context: context,
+                    title: language.t('favorites'),
+                    icon: Icons.favorite_rounded,
+                    itemCount: favorites.length,
+                    emptyMessage: language.t('no_favorites_yet'),
+                    previews: favorites.take(3).map(songPreview).toList(),
+                  ),
+                  Divider(color: Colors.white.withValues(alpha: 0.07)),
+                  _buildLibraryPreviewRow(
+                    context: context,
+                    title: language.t('recently_played'),
+                    icon: Icons.history_rounded,
+                    itemCount: recentlyPlayed.length,
+                    emptyMessage: language.t('no_recently_played'),
+                    previews: recentlyPlayed.take(3).map(songPreview).toList(),
+                  ),
+                  Divider(color: Colors.white.withValues(alpha: 0.07)),
+                  _buildLibraryPreviewRow(
+                    context: context,
+                    title: language.t('following'),
+                    icon: Icons.people_rounded,
+                    itemCount: followedArtists.length,
+                    emptyMessage: language.t('no_followed_artists'),
+                    previews: followedArtists.take(3).map((artist) {
+                      return _ArtistPreviewAvatar(
+                        key: ValueKey(artist),
+                        artistName: artist,
+                        songProvider: provider,
+                        size: 42,
+                      );
+                    }).toList(),
                   ),
                 ],
               ),
@@ -624,77 +789,74 @@ class _ProfilePageState extends State<ProfilePage>
     );
   }
 
-  Widget _buildRecentlyPlayedListItem(BuildContext context, Song song) {
-    final langProvider = context.watch<LanguageProvider>();
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const RecentlyPlayedPage()),
+  Widget _buildProfileAvatar(
+    BuildContext context,
+    AuthProvider provider,
+    dynamic user,
+    double size,
+  ) {
+    final photoUrl = user.photoURL as String?;
+    ImageProvider? photo;
+    if (photoUrl != null) {
+      if (photoUrl.startsWith('http')) {
+        photo = CachedNetworkImageProvider(photoUrl);
+      } else {
+        photo = FileImage(File(photoUrl));
+      }
+    }
+
+    return StreamBuilder<PlayerState>(
+      stream: context.read<SongProvider>().playerStateStream,
+      builder: (context, snapshot) {
+        final playing = snapshot.data?.playing ?? false;
+        if (playing && !_controller.isAnimating) {
+          _controller.repeat();
+        } else if (!playing && _controller.isAnimating) {
+          _controller.stop();
+        }
+
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) => Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(context).scaffoldBackgroundColor,
+              gradient: playing
+                  ? SweepGradient(
+                      colors: [
+                        Colors.transparent,
+                        _dominantColor ?? Theme.of(context).primaryColor,
+                        Colors.transparent,
+                      ],
+                      stops: const [0, 0.5, 1],
+                      transform: GradientRotation(
+                        _controller.value * 2 * math.pi,
+                      ),
+                    )
+                  : null,
+            ),
+            child: child,
+          ),
+          child: GestureDetector(
+            onTap: () => _showProfilePictureDialog(context, provider, user),
+            child: Hero(
+              tag: 'profilePic',
+              child: CircleAvatar(
+                radius: size / 2,
+                backgroundImage: photo,
+                child: photo == null
+                    ? Icon(
+                        Icons.person,
+                        size: size * 0.55,
+                        color: Colors.white.withOpacity(0.9),
+                      )
+                    : null,
+              ),
+            ),
+          ),
         );
       },
-      child: Container(
-        color: Colors.transparent,
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: SizedBox(
-                width: song.isDeviceSong ? 56 : 71,
-                height: song.isDeviceSong ? 56 : 40,
-                child: _buildSingleImage(song),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      CustomIcons.svgIcon(
-                        CustomIcons.historyRounded,
-                        size: 14,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          langProvider.t('recently_played'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Theme.of(context).primaryColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    song.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 14,
-              color: Colors.grey.shade600,
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -706,26 +868,15 @@ class _ProfilePageState extends State<ProfilePage>
   ) {
     final songProvider = context.watch<SongProvider>();
     final langProvider = context.watch<LanguageProvider>();
-    final folders = songProvider.folders;
-
     final favoriteCount = songProvider.favoriteSongs.length;
     final totalSeconds = songProvider.totalListeningSeconds;
 
-    final lastPlayedSong = songProvider.recentlyPlayed.isNotEmpty
-        ? songProvider.recentlyPlayed.first
-        : null;
-
-    // İstatistik kutularının boyutunu kare yapmak için hesaplamalar
     final isTablet = Responsive.isTabletOrLandscape(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    const gridSpacing = 16.0;
-    const crossAxisCount = 2;
-
-    final totalWidth = isTablet ? 400.0 : (screenWidth - 32);
-    final itemWidth =
-        (totalWidth - (gridSpacing * (crossAxisCount - 1))) / crossAxisCount;
-    final itemHeight = itemWidth; // Kare
-    final totalHeight = (itemHeight * 2) + gridSpacing;
+    final listeningTime = totalSeconds < 60
+        ? '${totalSeconds}sn'
+        : totalSeconds < 3600
+            ? '${totalSeconds ~/ 60}dk'
+            : '${(totalSeconds / 3600).toStringAsFixed(1)}sa';
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -745,356 +896,179 @@ class _ProfilePageState extends State<ProfilePage>
           child: Column(
             children: [
               const SizedBox(height: 12),
-              // --- Kullanıcı Bilgileri ve Düzenle Butonu ---
-              Text(
-                user.displayName ?? langProvider.t('user'),
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                user.email ?? "",
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-
-              if (user.email != null && (user.emailVerified as bool)) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.blueAccent.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.blueAccent.withOpacity(0.5),
-                      width: 1,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    _buildProfileAvatar(
+                      context,
+                      provider,
+                      user,
+                      Responsive.isTabletOrLandscape(context) ? 96 : 82,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.verified_rounded,
-                        color: Colors.blueAccent,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        langProvider.t('verified_account'),
-                        style: const TextStyle(
-                          color: Colors.blueAccent,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ] else if (user.email != null &&
-                  !(user.emailVerified as bool)) ...[
-                const SizedBox(height: 16),
-                _buildVerificationBanner(context, provider),
-                const SizedBox(height: 16),
-              ] else ...[
-                const SizedBox(height: 32),
-              ],
-
-              // --- Dairesel İstatistikler ve Merkez Avatar ---
-              Center(
-                child: SizedBox(
-                  width: totalWidth,
-                  height: totalHeight,
-                  child: Stack(
-                    children: [
-                      Column(
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    langProvider.t('favorites'),
-                                    favoriteCount,
-                                    (val) => val.toInt().toString(),
-                                    CustomIcons.favoriteRounded,
-                                    Colors.grey,
-                                    BorderRadius.circular(24),
-                                    true, // isLeftAlignment (Soldaki kutu için sol kenarlar)
-                                    () => _showFavoritesBottomSheet(
-                                      context,
-                                      songProvider,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: gridSpacing),
-                                Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    langProvider.t('following'),
-                                    songProvider.followedArtists.length,
-                                    (val) => val.toInt().toString(),
-                                    CustomIcons.person,
-                                    Theme.of(context).primaryColor,
-                                    BorderRadius.circular(24),
-                                    false, // isLeftAlignment (Sağdaki kutu için sağ kenarlar)
-                                    () => ProfilePage.showFollowedArtists(
-                                      context,
-                                      songProvider,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            user.displayName ?? langProvider.t('user'),
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: gridSpacing),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    langProvider.t('duration'),
-                                    totalSeconds,
-                                    (val) {
-                                      final s = val.toInt();
-                                      if (s < 60) return "${s}sn";
-                                      if (s < 3600) return "${(s ~/ 60)}dk";
-                                      return "${(s / 3600).toStringAsFixed(1)}sa";
-                                    },
-                                    CustomIcons.timerRounded,
-                                    Theme.of(context).primaryColor,
-                                    BorderRadius.circular(24),
-                                    true, // isLeftAlignment (Soldaki kutu)
-                                    () => _showListeningHistoryBottomSheet(
-                                      context,
-                                      songProvider,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: gridSpacing),
-                                Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    langProvider.t('most_played'),
-                                    songProvider.mostPlayed.length,
-                                    (val) => val.toInt().toString(),
-                                    CustomIcons.trending,
-                                    Colors.grey,
-                                    BorderRadius.circular(24),
-                                    false, // isLeftAlignment (Sağdaki kutu)
-                                    () => _showMostPlayedBottomSheet(
-                                      context,
-                                      songProvider,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(height: 5),
+                          Text(
+                            user.email ?? '',
+                            style: TextStyle(
+                              color: Colors.grey.shade400,
+                              fontSize: 13,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
+                          if (user.email != null) ...[
+                            const SizedBox(height: 10),
+                            (user.emailVerified as bool)
+                                ? Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.blueAccent
+                                          .withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                        color: Colors.blueAccent
+                                            .withValues(alpha: 0.45),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.verified_rounded,
+                                          color: Colors.blueAccent,
+                                          size: 15,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          langProvider.t('verified_account'),
+                                          style: const TextStyle(
+                                            color: Colors.blueAccent,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : _buildVerificationBanner(context, provider),
+                          ],
                         ],
                       ),
-                      // Merkez Profil Resmi
-                      Center(
-                        child: StreamBuilder<PlayerState>(
-                          stream: songProvider.playerStateStream,
-                          builder: (context, snapshot) {
-                            final playerState = snapshot.data;
-                            final playing = playerState?.playing ?? false;
-
-                            if (playing && !_controller.isAnimating) {
-                              _controller.repeat();
-                            } else if (!playing && _controller.isAnimating) {
-                              _controller.stop();
-                            }
-
-                            return AnimatedBuilder(
-                              animation: _controller,
-                              builder: (context, child) {
-                                return Container(
-                                  padding: const EdgeInsets.all(
-                                    3,
-                                  ), // Siyah boşluk efekti (side) düşürüldü
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Theme.of(
-                                      context,
-                                    ).scaffoldBackgroundColor, // Arkaplanı kapatarak kartlarla avatar arasında boşluk hissi verir
-                                    gradient: playing
-                                        ? SweepGradient(
-                                            colors: [
-                                              Colors.transparent,
-                                              _dominantColor ??
-                                                  Theme.of(context)
-                                                      .primaryColor,
-                                              Colors.transparent,
-                                            ],
-                                            stops: const [0.0, 0.5, 1.0],
-                                            transform: GradientRotation(
-                                              _controller.value * 2 * math.pi,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                  child: child,
-                                );
-                              },
-                              child: GestureDetector(
-                                onTap: () {
-                                  _showProfilePictureDialog(
-                                    context,
-                                    provider,
-                                    user,
-                                  );
-                                },
-                                child: Hero(
-                                  tag: 'profilePic',
-                                  child: CircleAvatar(
-                                    radius: isTablet ? 54 : 64,
-                                    backgroundImage: user.photoURL != null
-                                        ? (user.photoURL!.startsWith('http')
-                                                ? CachedNetworkImageProvider(
-                                                    user.photoURL!,
-                                                  )
-                                                : FileImage(
-                                                    File(user.photoURL!)))
-                                            as ImageProvider
-                                        : null,
-                                    child: user.photoURL == null
-                                        ? Icon(
-                                            Icons.person,
-                                            size: isTablet ? 58 : 70,
-                                            color:
-                                                Colors.white.withOpacity(0.9),
-                                          )
-                                        : null,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              _buildLibraryCard(context, songProvider, langProvider),
+              const SizedBox(height: 8),
+              _buildProfileSectionTitle(
+                context,
+                langProvider.t('settings'),
+                Icons.settings_rounded,
+              ),
+              _buildSettingsCard(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SettingsPage(),
+                    ),
+                  ),
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .primaryColor
+                          .withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(
+                      Icons.settings_rounded,
+                      color: Theme.of(context).primaryColor,
+                    ),
+                  ),
+                  title: Text(
+                    langProvider.t('settings'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.grey.shade600,
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
-
-              // Sadece Çalma Listeleri Bölümü
-              if (folders.isNotEmpty) ...[
-                ListView.separated(
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: folders.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 16),
-                  itemBuilder: (context, index) {
-                    final folder = folders[index];
-
-                    int totalSeconds = folder.songs.fold(
-                      0,
-                      (sum, item) => sum + (item.duration ?? 0),
-                    );
-                    String durationText = '';
-                    if (totalSeconds > 0) {
-                      int h = totalSeconds ~/ 3600;
-                      int m = (totalSeconds % 3600) ~/ 60;
-                      int s = totalSeconds % 60;
-                      final isTr = langProvider.currentLanguage == 'tr';
-                      String hrStr = isTr ? 's' : 'h'; // TR için Saat
-                      String minStr = isTr ? 'd' : 'm'; // TR için Dakika
-                      String secStr = isTr ? 'sn' : 's'; // TR için Saniye
-
-                      if (h > 0) {
-                        durationText = '·$h$hrStr $m$minStr';
-                      } else {
-                        durationText = '·$m$minStr $s$secStr';
-                      }
-                    }
-
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                FolderDetailPage(folder: folder),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        color: Colors.transparent,
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: SizedBox(
-                                width: 71,
-                                height: 40,
-                                child: _buildFolderGridCover(folder),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    folder.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${folder.songs.length} ${langProvider.t('song')}$durationText',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: Colors.grey.shade400,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 14,
-                              color: Colors.grey.shade600,
-                            ),
-                          ],
-                        ),
+              _buildProfileSectionTitle(
+                context,
+                langProvider.t('your_activity'),
+                Icons.insights_rounded,
+              ),
+              _buildSettingsCard(
+                child: Column(
+                  children: [
+                    _buildProfileMetric(
+                      context: context,
+                      title: langProvider.t('favorites'),
+                      value: favoriteCount.toString(),
+                      icon: CustomIcons.favoriteRounded,
+                      onTap: () =>
+                          _showFavoritesBottomSheet(context, songProvider),
+                      showDivider: true,
+                    ),
+                    _buildProfileMetric(
+                      context: context,
+                      title: langProvider.t('following'),
+                      value: songProvider.followedArtists.length.toString(),
+                      icon: CustomIcons.person,
+                      onTap: () => ProfilePage.showFollowedArtists(
+                        context,
+                        songProvider,
                       ),
-                    );
-                  },
+                      showDivider: true,
+                    ),
+                    _buildProfileMetric(
+                      context: context,
+                      title: langProvider.t('duration'),
+                      value: listeningTime,
+                      icon: CustomIcons.timerRounded,
+                      onTap: () => _showListeningHistoryBottomSheet(
+                        context,
+                        songProvider,
+                      ),
+                      showDivider: true,
+                    ),
+                    _buildProfileMetric(
+                      context: context,
+                      title: langProvider.t('most_played'),
+                      value: songProvider.mostPlayed.length.toString(),
+                      icon: CustomIcons.trending,
+                      onTap: () =>
+                          _showMostPlayedBottomSheet(context, songProvider),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-              ],
-
-              // Son Dinlenenler Bölümü
-              if (lastPlayedSong != null) ...[
-                _buildRecentlyPlayedListItem(context, lastPlayedSong),
-                const SizedBox(height: 24),
-              ],
-
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 8.0),
                 child: TextButton(
@@ -1873,8 +1847,12 @@ class _ProfilePageState extends State<ProfilePage>
                                           fit: BoxFit.cover,
                                           errorWidget: (context, url, error) =>
                                               _buildCoverPlaceholder(
-                                                  width: song.isDeviceSong ? 56 : 71,
-                                                  height: song.isDeviceSong ? 56 : 40),
+                                                  width: song.isDeviceSong
+                                                      ? 56
+                                                      : 71,
+                                                  height: song.isDeviceSong
+                                                      ? 56
+                                                      : 40),
                                         ),
                                       ),
                                       title: Text(
@@ -2161,20 +2139,29 @@ class _ProfilePageState extends State<ProfilePage>
                                                     .existsSync()
                                             ? Image.file(
                                                 File(song.localImagePath!),
-                                                width: song.isDeviceSong ? 56 : 71,
-                                                height: song.isDeviceSong ? 56 : 40,
+                                                width:
+                                                    song.isDeviceSong ? 56 : 71,
+                                                height:
+                                                    song.isDeviceSong ? 56 : 40,
                                                 fit: BoxFit.cover,
                                               )
                                             : CachedNetworkImage(
                                                 imageUrl: song.coverUrl,
-                                                width: song.isDeviceSong ? 56 : 71,
-                                                height: song.isDeviceSong ? 56 : 40,
+                                                width:
+                                                    song.isDeviceSong ? 56 : 71,
+                                                height:
+                                                    song.isDeviceSong ? 56 : 40,
                                                 fit: BoxFit.cover,
-                                                errorWidget:
-                                                    (context, url, error) =>
-                                                        _buildCoverPlaceholder(
-                                                            width: song.isDeviceSong ? 56 : 71,
-                                                            height: song.isDeviceSong ? 56 : 40),
+                                                errorWidget: (context, url,
+                                                        error) =>
+                                                    _buildCoverPlaceholder(
+                                                        width: song.isDeviceSong
+                                                            ? 56
+                                                            : 71,
+                                                        height:
+                                                            song.isDeviceSong
+                                                                ? 56
+                                                                : 40),
                                               ),
                                       ),
                                       title: Text(
@@ -2302,20 +2289,34 @@ class _ProfilePageState extends State<ProfilePage>
                                                         .existsSync()
                                                 ? Image.file(
                                                     File(song.localImagePath!),
-                                                    width: song.isDeviceSong ? 56 : 71,
-                                                    height: song.isDeviceSong ? 56 : 40,
+                                                    width: song.isDeviceSong
+                                                        ? 56
+                                                        : 71,
+                                                    height: song.isDeviceSong
+                                                        ? 56
+                                                        : 40,
                                                     fit: BoxFit.cover,
                                                   )
                                                 : CachedNetworkImage(
                                                     imageUrl: song.coverUrl,
-                                                    width: song.isDeviceSong ? 56 : 71,
-                                                    height: song.isDeviceSong ? 56 : 40,
+                                                    width: song.isDeviceSong
+                                                        ? 56
+                                                        : 71,
+                                                    height: song.isDeviceSong
+                                                        ? 56
+                                                        : 40,
                                                     fit: BoxFit.cover,
                                                     errorWidget: (context, url,
                                                             error) =>
                                                         _buildCoverPlaceholder(
-                                                            width: song.isDeviceSong ? 56 : 71,
-                                                            height: song.isDeviceSong ? 56 : 40),
+                                                            width:
+                                                                song.isDeviceSong
+                                                                    ? 56
+                                                                    : 71,
+                                                            height:
+                                                                song.isDeviceSong
+                                                                    ? 56
+                                                                    : 40),
                                                   ),
                                           ),
                                           title: Text(
@@ -2395,79 +2396,131 @@ class _ProfilePageState extends State<ProfilePage>
 
   Widget _buildVerificationBanner(BuildContext context, AuthProvider provider) {
     final langProvider = context.read<LanguageProvider>();
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.orangeAccent.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: Colors.orangeAccent.withOpacity(0.5), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orangeAccent.withOpacity(0.05),
-            blurRadius: 10,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.orangeAccent.withOpacity(0.2),
-              shape: BoxShape.circle,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.mark_email_unread_rounded,
+              color: Colors.orangeAccent,
+              size: 15,
             ),
-            child: const Icon(Icons.mark_email_unread_rounded,
-                color: Colors.orangeAccent, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              langProvider.t('email_not_verified'),
-              style: const TextStyle(
-                color: Colors.orangeAccent,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                langProvider.t('email_not_verified'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.orangeAccent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          ElevatedButton(
-            onPressed: () async {
-              try {
-                await provider.sendEmailVerification();
-                if (context.mounted) {
-                  CustomSnackBar.showSuccess(
-                    context: context,
-                    message: langProvider.t('verification_sent'),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  CustomSnackBar.showError(
-                    context: context,
-                    message: e.toString().replaceAll('Exception: ', ''),
-                  );
-                }
+          ],
+        ),
+        TextButton(
+          onPressed: () async {
+            try {
+              await provider.sendEmailVerification();
+              if (context.mounted) {
+                CustomSnackBar.showSuccess(
+                  context: context,
+                  message: langProvider.t('verification_sent'),
+                );
               }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.grey.withOpacity(0.3),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-              minimumSize: const Size(0, 36),
-              side: BorderSide(color: Colors.white.withOpacity(0.3), width: 1),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              elevation: 0,
-            ),
-            child: Text(langProvider.t('verify_email'),
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            } catch (e) {
+              if (context.mounted) {
+                CustomSnackBar.showError(
+                  context: context,
+                  message: e.toString().replaceAll('Exception: ', ''),
+                );
+              }
+            }
+          },
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-        ],
+          child: Text(
+            langProvider.t('verify_email'),
+            style: const TextStyle(
+              color: Colors.orangeAccent,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ArtistPreviewAvatar extends StatefulWidget {
+  const _ArtistPreviewAvatar({
+    super.key,
+    required this.artistName,
+    required this.songProvider,
+    required this.size,
+  });
+
+  final String artistName;
+  final SongProvider songProvider;
+  final double size;
+
+  @override
+  State<_ArtistPreviewAvatar> createState() => _ArtistPreviewAvatarState();
+}
+
+class _ArtistPreviewAvatarState extends State<_ArtistPreviewAvatar> {
+  @override
+  void initState() {
+    super.initState();
+    _loadAvatarIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ArtistPreviewAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.artistName != widget.artistName) {
+      _loadAvatarIfNeeded();
+    }
+  }
+
+  Future<void> _loadAvatarIfNeeded() async {
+    final avatar = widget.songProvider.getArtistAvatar(widget.artistName);
+    if (avatar == null || avatar.isEmpty) {
+      await widget.songProvider.fetchArtistAvatar(widget.artistName);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = widget.songProvider.getArtistAvatar(widget.artistName);
+    final imageUrl = avatar != null && avatar.isNotEmpty
+        ? avatar
+        : 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(widget.artistName)}&background=random&color=fff&size=100';
+
+    return ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: imageUrl,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.cover,
+        placeholder: (context, url) => Container(
+          color: Colors.grey.shade800,
+          alignment: Alignment.center,
+          child: const Icon(Icons.person_rounded, color: Colors.white54),
+        ),
+        errorWidget: (context, url, error) => Container(
+          color: Colors.grey.shade800,
+          alignment: Alignment.center,
+          child: const Icon(Icons.person_rounded, color: Colors.white54),
+        ),
       ),
     );
   }

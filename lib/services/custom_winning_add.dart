@@ -9,6 +9,7 @@ import 'package:muzik_app/providers/song_provider.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
 import 'package:muzik_app/widgets/premium_coin_reward_dialog.dart';
+import 'package:muzik_app/widgets/premium_offer_sheet.dart';
 import 'package:muzik_app/utils/responsive.dart';
 import 'package:muzik_app/utils/ad_coin_reward.dart';
 
@@ -80,7 +81,15 @@ class CustomWinningAd {
   }
 
   // Modern Jeton Bakiyesi ve Reklam İzleme Tam Ekranı
-  static void showCoinScreen(BuildContext context) {
+  static Future<void> showCoinScreen(BuildContext context) async {
+    if (context.read<SongProvider>().hasPremiumAccess) return;
+
+    await PremiumOfferSheet.show(
+      context,
+      highlightedFeature: PremiumOfferFeature.downloads,
+    );
+    if (!context.mounted) return;
+
     bool isLoadingAd = false;
 
     Navigator.push(

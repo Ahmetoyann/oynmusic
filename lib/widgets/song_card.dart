@@ -945,13 +945,19 @@ class SongCard extends StatelessWidget {
                                                     ? (isPaused
                                                         ? 'MP3 ${langProvider.currentLanguage == 'tr' ? 'Devam Et' : 'Resume'}'
                                                         : 'MP3 ${langProvider.currentLanguage == 'tr' ? 'İndiriliyor...' : 'Downloading...'}')
-                                                    : 'MP3 ${langProvider.t('download')}'),
+                                                    : (currentProvider
+                                                            .hasPremiumAccess
+                                                        ? langProvider
+                                                            .t('download')
+                                                        : 'MP3 ${langProvider.t('download')}')),
                                             textColor: isDownloaded
                                                 ? Colors.greenAccent
                                                 : (isDownloading
                                                     ? primaryColor
                                                     : Colors.white),
-                                            trailingWidget: (!isDownloaded &&
+                                            trailingWidget: (!currentProvider
+                                                        .hasPremiumAccess &&
+                                                    !isDownloaded &&
                                                     !isDownloading)
                                                 ? Row(
                                                     mainAxisSize:
@@ -1065,13 +1071,19 @@ class SongCard extends StatelessWidget {
                                                 ? 'MP4 ${langProvider.currentLanguage == 'tr' ? 'İndirildi' : 'Downloaded'}'
                                                 : (isDownloading
                                                     ? 'MP4 ${langProvider.currentLanguage == 'tr' ? 'İndiriliyor...' : 'Downloading...'}'
-                                                    : 'MP4 ${langProvider.t('download')}'),
+                                                    : (currentProvider
+                                                            .hasPremiumAccess
+                                                        ? langProvider
+                                                            .t('download')
+                                                        : 'MP4 ${langProvider.t('download')}')),
                                             textColor: isDownloaded
                                                 ? Colors.greenAccent
                                                 : (isDownloading
                                                     ? primaryColor
                                                     : Colors.white),
-                                            trailingWidget: (!isDownloaded &&
+                                            trailingWidget: (!currentProvider
+                                                        .hasPremiumAccess &&
+                                                    !isDownloaded &&
                                                     !isDownloading)
                                                 ? Row(
                                                     mainAxisSize:

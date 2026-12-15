@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:muzik_app/providers/song_provider.dart';
+import 'package:muzik_app/providers/theme_provider.dart';
 import 'package:muzik_app/models/song_model.dart';
 import 'package:provider/provider.dart';
 import 'package:just_audio/just_audio.dart';
@@ -23,10 +24,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:muzik_app/widgets/device_cover_placeholder.dart';
 import 'package:muzik_app/widgets/brand_logo.dart';
 import 'package:muzik_app/pages/artist_detail_page.dart';
+import 'package:muzik_app/pages/premium_audio_tools_page.dart';
 import 'package:muzik_app/widgets/mini_player.dart';
 import 'package:muzik_app/widgets/current_artist_box.dart';
 import 'package:muzik_app/services/custom_winning_add.dart';
 import 'package:muzik_app/widgets/playing_equalizer_indicator.dart';
+import 'package:muzik_app/widgets/premium_offer_sheet.dart';
 import 'package:muzik_app/utils/responsive.dart';
 
 class PlayerPage extends StatefulWidget {
@@ -638,12 +641,16 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Widget _buildAlbumCoverSection(
       Song currentSong, SongProvider songProvider, double size) {
+    final appearance = context.select<ThemeProvider, String>(
+      (provider) => provider.playerAppearance,
+    );
     return Center(
       child: RepaintBoundary(
         child: _GlowingAlbumCover(
           song: currentSong,
           provider: songProvider,
           size: size,
+          appearance: appearance,
         ),
       ),
     );
@@ -1732,6 +1739,42 @@ class _PlayerPageState extends State<PlayerPage> {
               );
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.graphic_eq_rounded, color: Colors.white),
+            title: Text(
+              langProvider.t('premium_audio_tools'),
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+            ),
+            subtitle: Text(
+              langProvider.t('premium_audio_tools_desc'),
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+            ),
+            trailing: Icon(
+              songProvider.hasPremiumAccess
+                  ? Icons.check_circle_rounded
+                  : Icons.lock_rounded,
+              color: songProvider.hasPremiumAccess
+                  ? Colors.greenAccent
+                  : Theme.of(context).primaryColor,
+              size: 18,
+            ),
+            onTap: () {
+              if (!songProvider.hasPremiumAccess) {
+                PremiumOfferSheet.show(
+                  context,
+                  highlightedFeature: PremiumOfferFeature.audio,
+                );
+                return;
+              }
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PremiumAudioToolsPage(),
+                ),
+              );
+            },
+          ),
           const SizedBox(height: 16),
         ],
       ),
@@ -2249,12 +2292,14 @@ class _GlowingAlbumCover extends StatelessWidget {
   final Song song;
   final SongProvider provider;
   final double size;
+  final String appearance;
 
   const _GlowingAlbumCover({
     super.key,
     required this.song,
     required this.provider,
     required this.size,
+    required this.appearance,
   });
 
   @override
@@ -2279,15 +2324,58 @@ class _GlowingAlbumCover extends StatelessWidget {
           .replaceAll('480x480', '1000x1000');
     }
 
+    final isVinyl = appearance == 'vinyl' && height == size;
+    final radius = appearance == 'glass' ? size * 0.12 : 6.0;
+    final borderRadius = BorderRadius.circular(isVinyl ? size / 2 : radius);
+    final artwork = (song.localImagePath != null &&
+            File(song.localImagePath!).existsSync())
+        ? Image.file(
+            File(song.localImagePath!),
+            width: size,
+            height: height,
+            fit: BoxFit.cover,
+          )
+        : (highResUrl.isEmpty
+            ? DeviceCoverPlaceholder(
+                width: size,
+                height: height,
+                borderRadius: isVinyl ? size / 2 : radius,
+                logoColor: Theme.of(context).primaryColor,
+              )
+            : CachedNetworkImage(
+                imageUrl: highResUrl,
+                width: size,
+                height: height,
+                fit: BoxFit.cover,
+                errorWidget: (context, url, error) => CachedNetworkImage(
+                  imageUrl: song.coverUrl,
+                  width: size,
+                  height: height,
+                  fit: BoxFit.cover,
+                  errorWidget: (context, url, error) => DeviceCoverPlaceholder(
+                    width: size,
+                    height: height,
+                    borderRadius: isVinyl ? size / 2 : radius,
+                    logoColor: Theme.of(context).primaryColor,
+                  ),
+                ),
+              ));
+
     return Container(
       width: size,
       height: height,
       decoration: BoxDecoration(
+        shape: isVinyl ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: isVinyl ? null : borderRadius,
         color: const Color(0xFF121212),
-        borderRadius: BorderRadius.circular(6),
+        border: appearance == 'glass' || appearance == 'vinyl'
+            ? Border.all(color: Colors.white.withValues(alpha: 0.55), width: 2)
+            : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.5),
+            color: appearance == 'aurora'
+                ? const Color(0xFF9A63FF).withValues(alpha: 0.46)
+                : Colors.black.withOpacity(0.5),
             blurRadius: 30,
             spreadRadius: 0,
             offset: const Offset(0, 15),
@@ -2295,44 +2383,27 @@ class _GlowingAlbumCover extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        // Orijinal formatta göstermek için kırpan Transform.scale'i kaldırıyoruz
-        child: (song.localImagePath != null &&
-                File(song.localImagePath!).existsSync())
-            ? Image.file(
-                File(song.localImagePath!),
-                width: size,
-                height: height,
-                fit: BoxFit.cover,
-              )
-            : (highResUrl.isEmpty
-                ? DeviceCoverPlaceholder(
-                    width: size,
-                    height: height,
-                    borderRadius: 6,
-                    logoColor: Theme.of(context).primaryColor,
-                  )
-                : CachedNetworkImage(
-                    imageUrl: highResUrl,
-                    width: size,
-                    height: height,
-                    fit: BoxFit.cover,
-                    errorWidget: (context, url, error) {
-                      return CachedNetworkImage(
-                        imageUrl: song.coverUrl,
-                        width: size,
-                        height: height,
-                        fit: BoxFit.cover,
-                        errorWidget: (context, url, error) =>
-                            DeviceCoverPlaceholder(
-                          width: size,
-                          height: height,
-                          borderRadius: 6,
-                          logoColor: Theme.of(context).primaryColor,
-                        ),
-                      );
-                    },
-                  )),
+        borderRadius: borderRadius,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            artwork,
+            if (appearance == 'aurora')
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF744DFF).withValues(alpha: 0.3),
+                      Colors.transparent,
+                      const Color(0xFFFF5DA2).withValues(alpha: 0.28),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -2792,41 +2863,44 @@ Widget _buildDownloadButton(
             key: const ValueKey('download_mp4'),
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.14),
+              if (!provider.hasPremiumAccess)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.14),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Text(
+                        '3',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Image.asset(
+                        'assets/trend_menu_icons/jeton_processed.png',
+                        width: 14,
+                        height: 14,
+                        fit: BoxFit.contain,
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  children: [
-                    const Text(
-                      '3',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Image.asset(
-                      'assets/trend_menu_icons/jeton_processed.png',
-                      width: 14,
-                      height: 14,
-                      fit: BoxFit.contain,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
+              if (!provider.hasPremiumAccess) const SizedBox(width: 8),
               Text(
-                langProvider.t('video'),
+                provider.hasPremiumAccess
+                    ? 'MP4 ${langProvider.t('download')}'
+                    : langProvider.t('video'),
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -2981,41 +3055,44 @@ Widget _buildDownloadButton(
           key: const ValueKey('download'),
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6,
-                vertical: 2,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.14),
+            if (!provider.hasPremiumAccess)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.14),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Text(
+                      '2',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Image.asset(
+                      'assets/trend_menu_icons/jeton_processed.png',
+                      width: 14,
+                      height: 14,
+                      fit: BoxFit.contain,
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  const Text(
-                    '2',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Image.asset(
-                    'assets/trend_menu_icons/jeton_processed.png',
-                    width: 14,
-                    height: 14,
-                    fit: BoxFit.contain,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
+            if (!provider.hasPremiumAccess) const SizedBox(width: 8),
             Text(
-              langProvider.t('music'),
+              provider.hasPremiumAccess
+                  ? 'MP3 ${langProvider.t('download')}'
+                  : langProvider.t('music'),
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

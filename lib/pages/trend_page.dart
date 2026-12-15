@@ -24,6 +24,7 @@ import 'package:muzik_app/widgets/custom_snack_bar.dart';
 import 'package:muzik_app/pages/player_page.dart';
 import 'package:muzik_app/providers/language_provider.dart';
 import 'package:muzik_app/widgets/custom_bottom_sheet.dart';
+import 'package:muzik_app/widgets/premium_badge.dart';
 import 'package:muzik_app/pages/login_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:muzik_app/widgets/device_cover_placeholder.dart';
@@ -134,12 +135,15 @@ class _TrendPageState extends State<TrendPage> {
   Widget build(BuildContext context) {
     final songProvider = context.read<SongProvider>();
     final coins = context.select<SongProvider, int>((p) => p.coins);
+    final hasPremiumAccess =
+        context.select<SongProvider, bool>((p) => p.hasPremiumAccess);
     final authProvider = context.watch<AuthProvider>();
     final langProvider = context.watch<LanguageProvider>();
 
     // Kullanıcı ilk giriş yaptıysa ona 10 Jetonluk hoşgeldin paketini göster
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
+          !hasPremiumAccess &&
           authProvider.user != null &&
           !songProvider.receivedInitialCoins) {
         songProvider.markInitialCoinsReceived();
@@ -213,7 +217,8 @@ class _TrendPageState extends State<TrendPage> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF121212),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -254,71 +259,79 @@ class _TrendPageState extends State<TrendPage> {
         ),
         titleSpacing: 12,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Center(
-              child: GestureDetector(
-                onTap: () => CustomWinningAd.showCoinScreen(context),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Theme.of(context).primaryColor.withOpacity(0.15),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.white.withOpacity(0.25),
-                              Colors.white.withOpacity(0.1),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.2),
-                            width: 1.0,
-                          ),
+          if (hasPremiumAccess)
+            const Padding(
+              padding: EdgeInsets.only(right: 16.0),
+              child: Center(child: PremiumBadge()),
+            ),
+          if (!hasPremiumAccess)
+            Padding(
+              padding: const EdgeInsets.only(right: 16.0),
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => CustomWinningAd.showCoinScreen(context),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              Theme.of(context).primaryColor.withOpacity(0.15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TweenAnimationBuilder<double>(
-                              tween: Tween<double>(
-                                  begin: songProvider.coins.toDouble(),
-                                  end: songProvider.coins.toDouble()),
-                              duration: const Duration(milliseconds: 1200),
-                              curve: Curves.easeOutExpo,
-                              builder: (context, value, child) {
-                                return Text(
-                                  '${value.toInt()}',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.5,
-                                      fontSize: 14),
-                                );
-                              },
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withOpacity(0.25),
+                                Colors.white.withOpacity(0.1),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                            const SizedBox(width: 6),
-                            Image.asset(
-                                'assets/trend_menu_icons/jeton_processed.png',
-                                width: 18,
-                                height: 18,
-                                fit: BoxFit.contain),
-                          ],
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.2),
+                              width: 1.0,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                    begin: coins.toDouble(),
+                                    end: coins.toDouble()),
+                                duration: const Duration(milliseconds: 1200),
+                                curve: Curves.easeOutExpo,
+                                builder: (context, value, child) {
+                                  return Text(
+                                    '${value.toInt()}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                        fontSize: 14),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 6),
+                              Image.asset(
+                                  'assets/trend_menu_icons/jeton_processed.png',
+                                  width: 18,
+                                  height: 18,
+                                  fit: BoxFit.contain),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -326,7 +339,6 @@ class _TrendPageState extends State<TrendPage> {
                 ),
               ),
             ),
-          ),
         ],
       ),
       // İçerik Alanı (Yükleniyor, Hata veya Liste)

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +13,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:muzik_app/services/audio_handler.dart';
 import 'package:muzik_app/services/audius_service.dart'; // Dosya adı aynı kaldı ama sınıf YoutubeService oldu
+import 'package:muzik_app/services/play_billing_service.dart';
 import 'package:muzik_app/models/song_model.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -56,6 +58,7 @@ class SongProvider with ChangeNotifier {
   List<MusicFolder> _folders = [];
   // AudioHandler referansı (Anında başlatılıyor ki arayüz hemen erişebilsin)
   final MyAudioHandler _audioHandler = MyAudioHandler();
+  final PlayBillingService _playBillingService = PlayBillingService();
   bool _isAudioServiceInitialized = false;
   List<Song> _playlist = [];
   int? _currentSongIndex;
@@ -81,6 +84,19 @@ class SongProvider with ChangeNotifier {
   bool _isSongLoading = false; // Şarkı hazırlanıyor mu?
   bool _isEqualizerEnabled = false; // Ekolayzer açık mı?
   List<double> _equalizerValues = [4.0, 1.0, -2.0, 2.0, 5.0]; // EQ değerleri
+  bool _isPremiumCrossfadeEnabled = false;
+  int _premiumCrossfadeDurationSeconds = 5;
+  bool _isLoudnessNormalizationEnabled = false;
+  double _loudnessTargetGainDb = 3;
+  String _activePremiumEqualizerProfile = 'custom';
+  Map<String, List<double>> _savedPremiumEqualizerProfiles = {};
+  bool _isCrossfading = false;
+  String? _crossfadeAttemptedSongId;
+  int _crossfadeRequestGeneration = 0;
+  int? _crossfadeTargetIndex;
+  StreamSubscription<AudioPlayer>? _activePlayerSubscription;
+  StreamSubscription<PlayerState>? _activePlayerStateSubscription;
+  StreamSubscription<Duration>? _activePlayerPositionSubscription;
   String?
       _pendingSongId; // Yüklenmekte olan şarkının ID'si (Hızlı geçiş kontrolü)
   bool _hasConnection = true; // İnternet bağlantısı var mı?
@@ -101,6 +117,8 @@ class SongProvider with ChangeNotifier {
 
   // Jeton (Sanal Para) Sistemi
   int _coins = 0;
+  bool _isPremiumTestMode = false;
+  bool _lastSyncedPremiumAccess = false;
   bool _receivedInitialCoins = false;
   DateTime _lastCoinUpdateTime = DateTime.fromMillisecondsSinceEpoch(0);
   List<Map<String, dynamic>> _coinHistory = []; // Jeton hareketleri
@@ -384,6 +402,18 @@ class SongProvider with ChangeNotifier {
   bool get askVideoQuality => _askVideoQuality;
   bool get isEqualizerEnabled => _isEqualizerEnabled;
   List<double> get equalizerValues => _equalizerValues;
+  bool get isAudioEffectsSupported => Platform.isAndroid;
+  bool get isPremiumCrossfadeEnabled => _isPremiumCrossfadeEnabled;
+  int get premiumCrossfadeDurationSeconds => _premiumCrossfadeDurationSeconds;
+  bool get isLoudnessNormalizationEnabled => _isLoudnessNormalizationEnabled;
+  double get loudnessTargetGainDb => _loudnessTargetGainDb;
+  String get activePremiumEqualizerProfile => _activePremiumEqualizerProfile;
+  Map<String, List<double>> get savedPremiumEqualizerProfiles =>
+      Map.unmodifiable(_savedPremiumEqualizerProfiles);
+  Future<AndroidEqualizerParameters> get nativeEqualizerParameters =>
+      _audioHandler.activeEqualizer.parameters;
+  bool get isAudioPlayerReady =>
+      _audioHandler.audioPlayer.processingState != ProcessingState.idle;
   bool get isSongLoading => _isSongLoading;
   bool get hasConnection => _hasConnection;
   bool get isGuest => _isGuest;
@@ -405,6 +435,16 @@ class SongProvider with ChangeNotifier {
   List<Song> get playlist => _playlist;
   List<Map<String, dynamic>> get coinHistory => _coinHistory;
   int get coins => _coins;
+  bool get isPremiumTestMode => kDebugMode && _isPremiumTestMode;
+  bool get hasPremiumAccess =>
+      isPremiumTestMode || _playBillingService.hasActiveSubscription;
+  String? get premiumMonthlyPrice => _playBillingService.monthlyPrice;
+  PremiumBillingIssue? get premiumBillingIssue => _playBillingService.issue;
+  bool get isPremiumBillingLoading => _playBillingService.isLoading;
+  bool get isPremiumPurchaseInProgress => _playBillingService.isPurchasing;
+  bool get isPremiumRestoreInProgress => _playBillingService.isRestoring;
+  bool get isPremiumBillingSupported => _playBillingService.isSupported;
+  bool get isFirebaseUserSignedIn => _currentUser != null;
   bool get receivedInitialCoins => _receivedInitialCoins;
   int? get currentSongIndex => _currentSongIndex;
   int get totalListeningSeconds => _totalListeningSeconds;
@@ -491,6 +531,8 @@ class SongProvider with ChangeNotifier {
   bool get isSearching => _searchText.isNotEmpty;
 
   SongProvider() {
+    _playBillingService.addListener(_onPremiumBillingChanged);
+    unawaited(_playBillingService.initialize());
     _loadFavorites(); // Uygulama açılışında favorileri yükle
     _loadFollowedArtists().then((_) {
       loadInitialTrendArtists(); // Takip edilen sanatçılar yüklendikten sonra çalıştır
@@ -614,8 +656,8 @@ class SongProvider with ChangeNotifier {
               return true;
             }
 
-            return normalizedDataPath.startsWith(
-                    '/storage/emulated/0/Download/OYN_Music/') &&
+            return normalizedDataPath
+                    .startsWith('/storage/emulated/0/Download/OYN_Music/') &&
                 normalizedDataPath.contains(
                   '${downloadedSong.title} - ${downloadedSong.artist}'
                       .replaceAll(RegExp(r'[\\/:*?"<>|]'), ''),
@@ -659,6 +701,7 @@ class SongProvider with ChangeNotifier {
 
   /// AuthProvider'dan kullanıcı bilgisini günceller
   void updateUser(User? user) {
+    final previousBillingUserId = _currentUser?.uid;
     final bool wasGuest = _currentUser == null;
     final bool isLoggingIn = user != null && wasGuest;
 
@@ -670,6 +713,9 @@ class SongProvider with ChangeNotifier {
 
     final bool wasLoggedIn = _currentUser != null;
     _currentUser = user;
+    if (previousBillingUserId != user?.uid) {
+      unawaited(_playBillingService.setFirebaseUser(user?.uid));
+    }
     final bool isLoggedIn = _currentUser != null;
 
     // Yeni kullanıcı için indirmeleri yükle
@@ -1521,40 +1567,59 @@ class SongProvider with ChangeNotifier {
         ),
       );
 
-      // Şarkı bittiğinde otomatik geçiş
-      _audioHandler.audioPlayer.playerStateStream.listen((state) {
-        if (state.processingState == ProcessingState.completed) {
-          playNext(userInitiated: false);
-        }
-      });
+      _activePlayerSubscription =
+          _audioHandler.activePlayerStream.listen(_bindActiveAudioPlayer);
 
       // Bildirimden gelen Sonraki/Önceki komutlarını dinle
       _audioHandler.skipNextStream.listen((_) => playNext(userInitiated: true));
       _audioHandler.skipPrevStream.listen((_) => playPrevious());
-
-      // Şarkının son 1.5 saniyesinde fade out (Sesi kısarak bitirme) başlatır
-      _audioHandler.audioPlayer.positionStream.listen((position) {
-        final duration = _audioHandler.audioPlayer.duration;
-        if (duration != null && duration.inMilliseconds > 5000) {
-          final remainingMs = duration.inMilliseconds - position.inMilliseconds;
-          if (remainingMs <= 1500 &&
-              remainingMs > 0 &&
-              !_isFadingOutAtEnd &&
-              _audioHandler.audioPlayer.playing) {
-            _isFadingOutAtEnd = true;
-            _fadeOut();
-          } else if (remainingMs > 1500 && _isFadingOutAtEnd) {
-            // Eğer kullanıcı şarkıyı geri sararsa fade out'u iptal et ve sesi geri aç
-            _isFadingOutAtEnd = false;
-            _isFading = false;
-            _audioHandler.audioPlayer.setVolume(1.0);
-          }
-        }
-      });
     } catch (e) {
       _isAudioServiceInitialized = false;
       rethrow;
     }
+  }
+
+  void _bindActiveAudioPlayer(AudioPlayer player) {
+    _activePlayerStateSubscription?.cancel();
+    _activePlayerPositionSubscription?.cancel();
+
+    _activePlayerStateSubscription = player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed &&
+          !_isCrossfading &&
+          !_audioHandler.isCrossfadeInProgress) {
+        playNext(userInitiated: false);
+      }
+    });
+
+    _activePlayerPositionSubscription =
+        player.positionStream.listen((position) {
+      final duration = player.duration;
+      if (duration == null || duration.inMilliseconds <= 0) return;
+
+      final remainingMs = duration.inMilliseconds - position.inMilliseconds;
+      if (_isPremiumCrossfadeEnabled &&
+          hasPremiumAccess &&
+          _loopMode != LoopMode.one &&
+          _playlist.length > 1 &&
+          duration.inMilliseconds > _premiumCrossfadeDurationSeconds * 1000 &&
+          remainingMs > 0 &&
+          remainingMs <= _premiumCrossfadeDurationSeconds * 1000 &&
+          !_isCrossfading &&
+          player.playing) {
+        _startCrossfadeToNext();
+      } else if ((!_isPremiumCrossfadeEnabled || !hasPremiumAccess) &&
+          remainingMs <= 1500 &&
+          remainingMs > 0 &&
+          !_isFadingOutAtEnd &&
+          player.playing) {
+        _isFadingOutAtEnd = true;
+        _fadeOut();
+      } else if (remainingMs > 1500 && _isFadingOutAtEnd) {
+        _isFadingOutAtEnd = false;
+        _isFading = false;
+        player.setVolume(1.0);
+      }
+    });
   }
 
   /// Favorileri yerel hafızadan yükler
@@ -2617,6 +2682,34 @@ class SongProvider with ChangeNotifier {
       }
     }
 
+    _isPremiumCrossfadeEnabled =
+        prefs.getBool('premium_crossfade_enabled') ?? false;
+    _premiumCrossfadeDurationSeconds =
+        (prefs.getInt('premium_crossfade_seconds') ?? 5).clamp(2, 12);
+    _isLoudnessNormalizationEnabled =
+        prefs.getBool('premium_loudness_enabled') ?? false;
+    _loudnessTargetGainDb =
+        (prefs.getDouble('premium_loudness_gain_db') ?? 3).clamp(0, 6);
+    _activePremiumEqualizerProfile =
+        prefs.getString('premium_eq_profile') ?? 'custom';
+    final savedProfilesJson = prefs.getString('premium_eq_profiles');
+    if (savedProfilesJson != null) {
+      try {
+        final decoded = jsonDecode(savedProfilesJson) as Map<String, dynamic>;
+        _savedPremiumEqualizerProfiles = decoded.map(
+          (name, values) => MapEntry(
+            name,
+            (values as List<dynamic>)
+                .map((value) => (value as num).toDouble())
+                .toList(),
+          ),
+        );
+      } catch (e) {
+        debugPrint('Premium EQ profilleri yüklenemedi: $e');
+      }
+    }
+
+    await _configureAudioEffects();
     notifyListeners();
   }
 
@@ -2681,10 +2774,106 @@ class SongProvider with ChangeNotifier {
   ) async {
     _isEqualizerEnabled = enabled;
     _equalizerValues = List.from(values);
+    _activePremiumEqualizerProfile = 'custom';
     notifyListeners();
 
+    await _configureAudioEffects();
     await _saveSettingsToLocal();
     _updateFirestoreEqualizer();
+  }
+
+  Future<void> setPremiumCrossfadeEnabled(bool enabled) async {
+    _isPremiumCrossfadeEnabled = enabled;
+    if (!enabled) {
+      if (_isCrossfading) _crossfadeRequestGeneration++;
+      _crossfadeTargetIndex = null;
+      _isCrossfading = false;
+      _crossfadeAttemptedSongId = null;
+      await _audioHandler.cancelCrossfade();
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('premium_crossfade_enabled', enabled);
+    if (enabled) _preResolveNextSong();
+  }
+
+  Future<void> setPremiumCrossfadeDuration(int seconds) async {
+    _premiumCrossfadeDurationSeconds = seconds.clamp(2, 12);
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      'premium_crossfade_seconds',
+      _premiumCrossfadeDurationSeconds,
+    );
+  }
+
+  Future<void> setLoudnessNormalizationEnabled(bool enabled) async {
+    _isLoudnessNormalizationEnabled = enabled;
+    notifyListeners();
+    await _configureAudioEffects();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('premium_loudness_enabled', enabled);
+  }
+
+  Future<void> setLoudnessTargetGain(double gainDb) async {
+    _loudnessTargetGainDb = gainDb.clamp(0, 6);
+    notifyListeners();
+    await _configureAudioEffects();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('premium_loudness_gain_db', _loudnessTargetGainDb);
+  }
+
+  Future<void> applyPremiumEqualizerProfile(
+    String profileName,
+    List<double> values,
+  ) async {
+    _activePremiumEqualizerProfile = profileName;
+    await updateEqualizerSettings(true, values);
+    _activePremiumEqualizerProfile = profileName;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('premium_eq_profile', profileName);
+    notifyListeners();
+  }
+
+  Future<void> savePremiumEqualizerProfile(String profileName) async {
+    _savedPremiumEqualizerProfiles = {
+      ..._savedPremiumEqualizerProfiles,
+      profileName: List<double>.from(_equalizerValues),
+    };
+    _activePremiumEqualizerProfile = profileName;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'premium_eq_profiles',
+      jsonEncode(_savedPremiumEqualizerProfiles),
+    );
+    await prefs.setString('premium_eq_profile', profileName);
+  }
+
+  Future<void> deletePremiumEqualizerProfile(String profileName) async {
+    _savedPremiumEqualizerProfiles.remove(profileName);
+    if (_activePremiumEqualizerProfile == profileName) {
+      _activePremiumEqualizerProfile = 'custom';
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'premium_eq_profiles',
+      jsonEncode(_savedPremiumEqualizerProfiles),
+    );
+    await prefs.setString(
+      'premium_eq_profile',
+      _activePremiumEqualizerProfile,
+    );
+  }
+
+  Future<void> _configureAudioEffects() {
+    return _audioHandler.configureAudioEffects(
+      equalizerEnabled: _isEqualizerEnabled,
+      equalizerValues: _equalizerValues,
+      normalizationEnabled: _isLoudnessNormalizationEnabled && hasPremiumAccess,
+      normalizationGainDb: _loudnessTargetGainDb,
+    );
   }
 
   Future<void> _saveSettingsToLocal() async {
@@ -2813,7 +3002,59 @@ class SongProvider with ChangeNotifier {
   }
 
   // Jeton İşlemleri
+  void setPremiumTestMode(bool enabled) {
+    if (!kDebugMode || _isPremiumTestMode == enabled) return;
+    _isPremiumTestMode = enabled;
+    _lastSyncedPremiumAccess = hasPremiumAccess;
+    notifyListeners();
+    unawaited(
+      _syncPremiumAudioFeatures(hasPremiumAccess).catchError((Object error) {
+        debugPrint('Premium ses ayarları uygulanamadı: $error');
+      }),
+    );
+  }
+
+  void _onPremiumBillingChanged() {
+    final hasAccess = hasPremiumAccess;
+    if (_lastSyncedPremiumAccess != hasAccess) {
+      _lastSyncedPremiumAccess = hasAccess;
+      unawaited(_syncPremiumAudioFeatures(hasAccess).catchError((Object error) {
+        debugPrint('Premium ses ayarları uygulanamadı: $error');
+      }));
+    }
+    notifyListeners();
+  }
+
+  Future<void> purchasePremiumSubscription() =>
+      _playBillingService.purchaseMonthly();
+
+  Future<void> restorePremiumPurchases() =>
+      _playBillingService.restorePurchases();
+
+  Future<void> reloadPremiumProducts() => _playBillingService.loadProducts();
+
+  Future<void> refreshPremiumSubscriptionStatus() =>
+      _playBillingService.refreshSubscriptionStatus();
+
+  Future<void> managePremiumSubscription() =>
+      _playBillingService.manageSubscription();
+
+  Future<void> _syncPremiumAudioFeatures(bool enabled) async {
+    if (!enabled) {
+      _crossfadeRequestGeneration++;
+      _crossfadeTargetIndex = null;
+      _isCrossfading = false;
+      _crossfadeAttemptedSongId = null;
+      await _audioHandler.cancelCrossfade();
+    } else {
+      _crossfadeAttemptedSongId = null;
+    }
+    await _configureAudioEffects();
+    if (enabled) _preResolveNextSong();
+  }
+
   Future<void> addCoins(int amount, {String? reason}) async {
+    if (hasPremiumAccess) return;
     _coins += amount;
     _lastCoinUpdateTime = DateTime.now();
     _addTransaction(amount, reason ?? _lang.t('coins_earned'), true);
@@ -2823,6 +3064,7 @@ class SongProvider with ChangeNotifier {
   }
 
   Future<void> spendCoins(int amount, {String? reason}) async {
+    if (hasPremiumAccess) return;
     if (_coins >= amount) {
       _coins -= amount;
       _lastCoinUpdateTime = DateTime.now();
@@ -2845,9 +3087,10 @@ class SongProvider with ChangeNotifier {
     }
   }
 
-  bool canAfford(int amount) => _coins >= amount;
+  bool canAfford(int amount) => hasPremiumAccess || _coins >= amount;
 
   Future<void> markInitialCoinsReceived() async {
+    if (hasPremiumAccess) return;
     _receivedInitialCoins = true;
     _coins += 10;
     _lastCoinUpdateTime = DateTime.now();
@@ -2859,6 +3102,7 @@ class SongProvider with ChangeNotifier {
 
   /// Günlük giriş ödülünü kontrol eder
   Future<void> checkAndGrantDailyReward() async {
+    if (hasPremiumAccess) return;
     if (_currentUser == null) return; // Sadece giriş yapan kullanıcılara
     final prefs = await SharedPreferences.getInstance();
     final today = DateTime.now().toIso8601String().substring(0, 10);
@@ -4076,28 +4320,72 @@ class SongProvider with ChangeNotifier {
     return future;
   }
 
-  /// Sıradaki çalacak şarkının ses bağlantısını arka planda önceden hazırlar (Sıfır Gecikme)
-  void _preResolveNextSong() {
-    if (_playlist.isEmpty || _currentSongIndex == null) return;
-
-    int nextIndex;
+  int? _nextPlaylistIndex({int? fromIndex}) {
+    if (_playlist.isEmpty || (fromIndex ?? _currentSongIndex) == null) {
+      return null;
+    }
+    final currentIndex = fromIndex ?? _currentSongIndex!;
     if (_isShuffleEnabled) {
       if (_shuffledIndices.isEmpty ||
-          _shuffledIndices.length != _playlist.length) return;
-      int currentShuffledIndex = _shuffledIndices.indexOf(_currentSongIndex!);
-      if (currentShuffledIndex == -1) return;
-      if (currentShuffledIndex + 1 >= _shuffledIndices.length) {
-        nextIndex = _shuffledIndices[0];
-      } else {
-        nextIndex = _shuffledIndices[currentShuffledIndex + 1];
+          _shuffledIndices.length != _playlist.length) {
+        _generateShuffledIndices();
       }
-    } else {
-      if (_currentSongIndex! + 1 >= _playlist.length) {
-        nextIndex = 0;
-      } else {
-        nextIndex = _currentSongIndex! + 1;
+      var shuffledIndex = _shuffledIndices.indexOf(currentIndex);
+      if (shuffledIndex == -1) {
+        _generateShuffledIndices();
+        shuffledIndex = _shuffledIndices.indexOf(currentIndex);
       }
+      if (shuffledIndex == -1 || _shuffledIndices.isEmpty) return null;
+      return _shuffledIndices[(shuffledIndex + 1) % _shuffledIndices.length];
     }
+
+    return (currentIndex + 1) % _playlist.length;
+  }
+
+  Future<MediaItem> _mediaItemForSong(Song song) async {
+    final downloadedSong = _downloadedSongs.firstWhere(
+      (downloaded) => downloaded.id == song.id,
+      orElse: () => song,
+    );
+    var artUri = Uri.parse(song.coverUrl);
+    final localImagePath = downloadedSong.localImagePath;
+    if (localImagePath != null && File(localImagePath).existsSync()) {
+      artUri = Uri.file(localImagePath);
+    }
+
+    return MediaItem(
+      id: song.id,
+      album: 'OYN Music',
+      title: song.title,
+      artist: song.artist,
+      artUri: artUri,
+      duration: Duration(seconds: song.duration ?? 0),
+    );
+  }
+
+  Future<String> _playbackUriForSong(Song song) async {
+    final downloadedSong = _downloadedSongs.firstWhere(
+      (downloaded) => downloaded.id == song.id,
+      orElse: () => song,
+    );
+    final localPath = downloadedSong.localPath ?? song.localPath;
+    if (localPath != null && await File(localPath).exists()) {
+      return localPath;
+    }
+
+    if (song.audioUrl.contains('audius.co')) return song.audioUrl;
+    try {
+      return await _resolveYoutubeStreamUrl(song.id);
+    } catch (e) {
+      debugPrint('Youtube Explode Akış Hatası: $e');
+      throw Exception(_lang.t('song_stream_not_found'));
+    }
+  }
+
+  /// Sıradaki çalacak şarkının ses bağlantısını arka planda önceden hazırlar.
+  void _preResolveNextSong() {
+    final nextIndex = _nextPlaylistIndex();
+    if (nextIndex == null) return;
 
     final nextSong = _playlist[nextIndex];
 
@@ -4108,18 +4396,110 @@ class SongProvider with ChangeNotifier {
     );
     if (downloadedSong.localPath != null &&
         File(downloadedSong.localPath!).existsSync()) {
+      _prepareNextSongForCrossfade(nextSong);
       return;
     }
 
     // YouTube şarkısıysa arka planda sessizce çöz
     if (!nextSong.audioUrl.contains('audius.co')) {
-      _resolveYoutubeStreamUrl(nextSong.id).catchError((_) {
-        // Önceden yükleme sırasındaki hataları sessizce yutuyoruz, kullanıcı şarkıya tıkladığında zaten hatayı görür
+      _resolveYoutubeStreamUrl(nextSong.id).then((uri) {
+        _prepareNextSongForCrossfade(nextSong, uri);
+      }).catchError((Object error) {
+        debugPrint('Sıradaki şarkı önceden çözülemedi: $error');
       });
+    } else {
+      _prepareNextSongForCrossfade(nextSong, nextSong.audioUrl);
+    }
+  }
+
+  Future<void> _prepareNextSongForCrossfade(
+    Song song, [
+    String? resolvedUri,
+  ]) async {
+    if (!_isPremiumCrossfadeEnabled || !hasPremiumAccess) return;
+    try {
+      final uri = resolvedUri ?? await _playbackUriForSong(song);
+      final expectedNextIndex = _nextPlaylistIndex();
+      if (!_isPremiumCrossfadeEnabled ||
+          expectedNextIndex == null ||
+          _playlist[expectedNextIndex].id != song.id) {
+        return;
+      }
+      final item = await _mediaItemForSong(song);
+      await _audioHandler.prepareStandby(item, uri);
+    } catch (error) {
+      debugPrint('Çapraz geçiş kaynağı önceden hazırlanamadı: $error');
+    }
+  }
+
+  Future<void> _startCrossfadeToNext() async {
+    if (_isCrossfading || !_isPremiumCrossfadeEnabled || !hasPremiumAccess) {
+      return;
+    }
+    if (_crossfadeAttemptedSongId == currentSong?.id) return;
+    final nextIndex = _nextPlaylistIndex();
+    if (nextIndex == null ||
+        _playlist[nextIndex].id == currentSong?.id ||
+        currentSong == null) {
+      return;
+    }
+
+    final generation = ++_crossfadeRequestGeneration;
+    final previousSongId = currentSong!.id;
+    _crossfadeAttemptedSongId = previousSongId;
+    final nextSong = _playlist[nextIndex];
+    _isCrossfading = true;
+    _crossfadeTargetIndex = nextIndex;
+
+    try {
+      final playbackUri = await _playbackUriForSong(nextSong);
+      if (generation != _crossfadeRequestGeneration ||
+          currentSong?.id != previousSongId ||
+          !_isPremiumCrossfadeEnabled) {
+        return;
+      }
+
+      final mediaItem = await _mediaItemForSong(nextSong);
+      if (generation != _crossfadeRequestGeneration ||
+          currentSong?.id != previousSongId ||
+          !_isPremiumCrossfadeEnabled) {
+        return;
+      }
+      await _audioHandler.crossfadeTo(
+        mediaItem,
+        playbackUri,
+        Duration(seconds: _premiumCrossfadeDurationSeconds),
+      );
+      if (generation != _crossfadeRequestGeneration) return;
+
+      _currentSongIndex = nextIndex;
+      _pendingSongId = nextSong.id;
+      _addToRecentlyPlayed(nextSong);
+      _addToMostPlayed(nextSong);
+      _isFadingOutAtEnd = false;
+      _isFading = false;
+      _crossfadeAttemptedSongId = null;
+      _crossfadeTargetIndex = null;
+      _isCrossfading = false;
+      notifyListeners();
+      _preResolveNextSong();
+    } catch (e) {
+      if (generation == _crossfadeRequestGeneration) {
+        _crossfadeTargetIndex = null;
+        _isCrossfading = false;
+        _playbackError = 'Crossfade failed: $e';
+        debugPrint(_playbackError);
+        notifyListeners();
+      }
     }
   }
 
   Future<void> playSong(Song song, List<Song> playlist) async {
+    _crossfadeRequestGeneration++;
+    _crossfadeTargetIndex = null;
+    _isCrossfading = false;
+    _crossfadeAttemptedSongId = null;
+    await _audioHandler.cancelCrossfade();
     _addToRecentlyPlayed(song);
     _addToMostPlayed(song); // En çok dinlenenler listesini güncelle
 
@@ -4177,70 +4557,14 @@ class SongProvider with ChangeNotifier {
 
     if (_currentSongIndex != -1) {
       try {
-        // 1. ÖNCE YEREL DOSYAYI KONTROL ET
-        // Eğer şarkı indirilmişse ve dosya mevcutsa internete gitme
-        final downloadedSong = _downloadedSongs.firstWhere(
-          (s) => s.id == song.id,
-          orElse: () => song,
-        );
-
-        // Resim URI'sini belirle (Çevrimdışı mod için yerel resim)
-        Uri artUri = Uri.parse(song.coverUrl);
-        if (downloadedSong.localImagePath != null &&
-            File(downloadedSong.localImagePath!).existsSync()) {
-          artUri = Uri.file(downloadedSong.localImagePath!);
-        }
-
-        // Bildirimde görünecek veriyi hazırla
-        final mediaItem = MediaItem(
-          id: song.id,
-          album: "OYN Music",
-          title: song.title,
-          artist: song.artist,
-          artUri: artUri,
-          duration: Duration(seconds: song.duration ?? 0),
-        );
-
-        String? playPath = downloadedSong.localPath ?? song.localPath;
-        if (playPath != null) {
-          final file = File(playPath);
-          if (await file.exists()) {
-            if (_pendingSongId != song.id) return;
-            await _audioHandler.playSong(mediaItem, playPath);
-            _fadeIn();
-            _isSongLoading = false;
-            notifyListeners();
-            return;
-          }
-        }
-
-        // Normal URL
+        final mediaItem = await _mediaItemForSong(song);
+        final playbackUri = await _playbackUriForSong(song);
         if (_pendingSongId != song.id) return;
 
-        // Dinamik ses bağlantısını çöz (Streaming)
-        String streamUrl = song.audioUrl;
-        // Audius dışındaki her şeyi (YouTube) id üzerinden YouTubeExplode ile çöz
-        if (!streamUrl.contains('audius.co')) {
-          try {
-            streamUrl = await _resolveYoutubeStreamUrl(song.id);
-          } catch (e) {
-            debugPrint("Youtube Explode Akış Hatası: $e");
-            throw Exception(_lang.t('song_stream_not_found'));
-          }
-        }
-
-        if (_pendingSongId != song.id) return;
-
-        await _audioHandler.playSong(mediaItem, streamUrl);
-        _fadeIn(); // Online şarkının sesini yavaşça aç
-
-        // İşlem bittiğinde hala aynı şarkıdaysak loading'i kapat
-        if (_pendingSongId == song.id) {
-          notifyListeners();
-        }
-
-        // --- SIFIR GECİKME: Sonraki şarkıyı arka planda hazırla ---
+        await _audioHandler.playSong(mediaItem, playbackUri);
+        _fadeIn();
         _preResolveNextSong();
+        if (_pendingSongId == song.id) notifyListeners();
       } catch (e) {
         if (_pendingSongId != song.id)
           return; // Şarkı değiştiyse hatayı gösterme
@@ -4319,41 +4643,22 @@ class SongProvider with ChangeNotifier {
       return;
     }
 
-    int nextIndex;
-    if (_isShuffleEnabled) {
-      if (_shuffledIndices.isEmpty ||
-          _shuffledIndices.length != _playlist.length) {
-        _generateShuffledIndices();
-      }
-
-      int currentShuffledIndex = _shuffledIndices.indexOf(_currentSongIndex!);
-      // Eğer bulunamazsa (olmaması lazım) listeyi yenile
-      if (currentShuffledIndex == -1) {
-        _generateShuffledIndices();
-        currentShuffledIndex = _shuffledIndices.indexOf(_currentSongIndex!);
-      }
-
-      if (currentShuffledIndex + 1 >= _shuffledIndices.length) {
-        // Listenin sonu
-        nextIndex = _shuffledIndices[0]; // Başa dön
-      } else {
-        nextIndex = _shuffledIndices[currentShuffledIndex + 1];
-      }
-    } else {
-      // Normal sıralama
-      if (_currentSongIndex! + 1 >= _playlist.length) {
-        // Listenin sonu
-        nextIndex = 0; // Başa dön
-      } else {
-        nextIndex = _currentSongIndex! + 1;
-      }
-    }
-
+    final nextIndex = _nextPlaylistIndex(
+      fromIndex: userInitiated && _isCrossfading ? _crossfadeTargetIndex : null,
+    );
+    if (nextIndex == null) return;
     await playSong(_playlist[nextIndex], _playlist);
   }
 
   Future<void> playPrevious() async {
     if (_playlist.isEmpty || _currentSongIndex == null) return;
+
+    if (_isCrossfading) {
+      _crossfadeRequestGeneration++;
+      _crossfadeTargetIndex = null;
+      _isCrossfading = false;
+      await _audioHandler.cancelCrossfade();
+    }
 
     // Eğer şarkı 3 saniyeden fazla çaldıysa başa sar
     if (audioPlayer.position.inSeconds > 3) {
@@ -4496,6 +4801,11 @@ class SongProvider with ChangeNotifier {
   @override
   void dispose() {
     _listeningTimer?.cancel();
+    _activePlayerSubscription?.cancel();
+    _activePlayerStateSubscription?.cancel();
+    _activePlayerPositionSubscription?.cancel();
+    _playBillingService.removeListener(_onPremiumBillingChanged);
+    _playBillingService.dispose();
     _yt.close(); // Uygulama kapanırken persistent nesnemizi temizliyoruz
     if (_isAudioServiceInitialized) {
       _audioHandler.stop();

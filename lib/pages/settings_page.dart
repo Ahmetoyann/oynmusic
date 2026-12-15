@@ -12,9 +12,16 @@ import 'package:muzik_app/widgets/custom_bottom_sheet.dart';
 import 'package:muzik_app/widgets/custom_snack_bar.dart';
 import 'package:muzik_app/widgets/custom_app_bar.dart';
 import 'package:muzik_app/widgets/brand_logo.dart';
+import 'package:muzik_app/widgets/premium_offer_sheet.dart';
+import 'package:muzik_app/widgets/premium_sparkles.dart';
 import 'package:muzik_app/custom_icons.dart';
 import 'package:muzik_app/widgets/mini_player.dart';
+import 'package:muzik_app/pages/login_page.dart';
 import 'package:muzik_app/pages/player_page.dart';
+import 'package:muzik_app/pages/premium_appearance_page.dart';
+import 'package:muzik_app/pages/premium_audio_tools_page.dart';
+import 'package:muzik_app/services/play_billing_service.dart';
+import 'package:muzik_app/utils/premium_billing_issue_message.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:muzik_app/utils/responsive.dart';
@@ -51,6 +58,17 @@ class _SettingsPageState extends State<SettingsPage> {
         context.select<SongProvider, DateTime?>((p) => p.sleepTimerEndTime);
     final downloadQuality =
         context.select<SongProvider, String>((p) => p.downloadQuality);
+    final hasPremiumAccess =
+        context.select<SongProvider, bool>((p) => p.hasPremiumAccess);
+    final isPremiumBillingSupported =
+        context.select<SongProvider, bool>((p) => p.isPremiumBillingSupported);
+    final isFirebaseUserSignedIn =
+        context.select<SongProvider, bool>((p) => p.isFirebaseUserSignedIn);
+    final isPremiumRestoreInProgress =
+        context.select<SongProvider, bool>((p) => p.isPremiumRestoreInProgress);
+    final premiumBillingIssue =
+        context.select<SongProvider, PremiumBillingIssue?>(
+            (p) => p.premiumBillingIssue);
 
     const textColor = Colors.white;
     final subTextColor = Colors.grey.shade600;
@@ -191,11 +209,304 @@ class _SettingsPageState extends State<SettingsPage> {
                             ],
                           ),
                         ),
+                        const SizedBox(height: 18),
+                        if (!hasPremiumAccess)
+                          PremiumOfferCard(
+                            onTap: () => PremiumOfferSheet.show(
+                              context,
+                              highlightedFeature:
+                                  PremiumOfferFeature.appearance,
+                            ),
+                          ),
+                        const SizedBox(height: 18),
+                        Text(
+                          languageProvider.t(
+                            hasPremiumAccess
+                                ? 'premium_active'
+                                : 'premium_appearance_preview',
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          languageProvider.t(
+                            hasPremiumAccess
+                                ? 'premium_theme_packs_desc'
+                                : 'premium_appearance_desc',
+                          ),
+                          style: TextStyle(
+                            color: subTextColor,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 118,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _PremiumThemePreview(
+                                  name: 'Midnight',
+                                  colors: const [
+                                    Color(0xFF090B1A),
+                                    Color(0xFF635BFF),
+                                  ],
+                                  isLocked: !hasPremiumAccess,
+                                  onTap: hasPremiumAccess
+                                      ? () => context
+                                          .read<ThemeProvider>()
+                                          .applyPremiumThemePreset('midnight')
+                                      : () => PremiumOfferSheet.show(
+                                            context,
+                                            highlightedFeature:
+                                                PremiumOfferFeature.appearance,
+                                          ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _PremiumThemePreview(
+                                  name: 'Ocean',
+                                  colors: const [
+                                    Color(0xFF062C3A),
+                                    Color(0xFF00B8D9),
+                                  ],
+                                  isLocked: !hasPremiumAccess,
+                                  onTap: hasPremiumAccess
+                                      ? () => context
+                                          .read<ThemeProvider>()
+                                          .applyPremiumThemePreset('ocean')
+                                      : () => PremiumOfferSheet.show(
+                                            context,
+                                            highlightedFeature:
+                                                PremiumOfferFeature.appearance,
+                                          ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _PremiumThemePreview(
+                                  name: 'Aurora',
+                                  colors: const [
+                                    Color(0xFF26113D),
+                                    Color(0xFFFF5DA2),
+                                  ],
+                                  isLocked: !hasPremiumAccess,
+                                  onTap: hasPremiumAccess
+                                      ? () => context
+                                          .read<ThemeProvider>()
+                                          .applyPremiumThemePreset('aurora')
+                                      : () => PremiumOfferSheet.show(
+                                            context,
+                                            highlightedFeature:
+                                                PremiumOfferFeature.appearance,
+                                          ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _PremiumSettingsTile(
+                          icon: Icons.album_rounded,
+                          title: languageProvider.t('premium_player_looks'),
+                          subtitle:
+                              languageProvider.t('premium_player_looks_desc'),
+                          isLocked: !hasPremiumAccess,
+                          onTap: hasPremiumAccess
+                              ? () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const PremiumAppearancePage(),
+                                    ),
+                                  )
+                              : () => PremiumOfferSheet.show(
+                                    context,
+                                    highlightedFeature:
+                                        PremiumOfferFeature.appearance,
+                                  ),
+                        ),
+                        const SizedBox(height: 8),
+                        _PremiumSettingsTile(
+                          icon: Icons.style_rounded,
+                          title: languageProvider.t('premium_saved_looks'),
+                          subtitle:
+                              languageProvider.t('premium_saved_looks_desc'),
+                          isLocked: !hasPremiumAccess,
+                          onTap: hasPremiumAccess
+                              ? () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const PremiumAppearancePage(),
+                                    ),
+                                  )
+                              : () => PremiumOfferSheet.show(
+                                    context,
+                                    highlightedFeature:
+                                        PremiumOfferFeature.appearance,
+                                  ),
+                        ),
+                        const SizedBox(height: 8),
+                        _PremiumSettingsTile(
+                          icon: Icons.graphic_eq_rounded,
+                          title: languageProvider.t('premium_audio_tools'),
+                          subtitle:
+                              languageProvider.t('premium_audio_tools_desc'),
+                          isLocked: !hasPremiumAccess,
+                          onTap: hasPremiumAccess
+                              ? () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const PremiumAudioToolsPage(),
+                                    ),
+                                  )
+                              : () => PremiumOfferSheet.show(
+                                    context,
+                                    highlightedFeature:
+                                        PremiumOfferFeature.audio,
+                                  ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
+
+              if (isPremiumBillingSupported) ...[
+                _buildSectionHeader(
+                  context,
+                  languageProvider.t('premium_subscription'),
+                ),
+                _buildSettingsCard(
+                  context,
+                  children: [
+                    if (hasPremiumAccess)
+                      ListTile(
+                        leading: _buildLeadingIcon(
+                          Theme.of(context).primaryColor,
+                          const PremiumSparkles(size: 22),
+                        ),
+                        title: Text(
+                          languageProvider.t('premium_active'),
+                          style: const TextStyle(
+                            color: textColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          languageProvider.t('premium_auto_renewal'),
+                          style: TextStyle(
+                            color: subTextColor,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    if (hasPremiumAccess)
+                      ListTile(
+                        leading: _buildLeadingIcon(
+                          Colors.blueGrey,
+                          const Icon(
+                            Icons.manage_accounts_rounded,
+                            size: 24,
+                          ),
+                        ),
+                        title: Text(
+                          languageProvider.t('premium_manage_subscription'),
+                          style: const TextStyle(color: textColor),
+                        ),
+                        trailing: Icon(
+                          Icons.open_in_new_rounded,
+                          color: Colors.grey.shade600,
+                          size: 18,
+                        ),
+                        onTap: () => context
+                            .read<SongProvider>()
+                            .managePremiumSubscription(),
+                      ),
+                    ListTile(
+                      leading: _buildLeadingIcon(
+                        Colors.blueGrey,
+                        const Icon(Icons.restore_rounded, size: 24),
+                      ),
+                      title: Text(
+                        languageProvider.t('premium_restore_purchases'),
+                        style: const TextStyle(color: textColor),
+                      ),
+                      subtitle: isFirebaseUserSignedIn
+                          ? null
+                          : Text(
+                              languageProvider.t('premium_account_required'),
+                              style: TextStyle(
+                                color: subTextColor,
+                                fontSize: 12,
+                              ),
+                            ),
+                      trailing: isPremiumRestoreInProgress
+                          ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Theme.of(context).primaryColor,
+                              ),
+                            )
+                          : Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: Colors.grey.shade600,
+                              size: 14,
+                            ),
+                      onTap: isPremiumRestoreInProgress
+                          ? null
+                          : () {
+                              if (!isFirebaseUserSignedIn) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const LoginPage(),
+                                  ),
+                                );
+                              } else {
+                                context
+                                    .read<SongProvider>()
+                                    .restorePremiumPurchases();
+                              }
+                            },
+                    ),
+                    if (premiumBillingIssue != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.error_outline_rounded,
+                              color: Colors.orange.shade300,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                premiumBillingIssueMessage(
+                                  languageProvider,
+                                  premiumBillingIssue,
+                                ),
+                                style: TextStyle(
+                                  color: Colors.orange.shade200,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
 
               // 2. Müzik Ayarları
               _buildSectionHeader(context, languageProvider.t('music')),
@@ -1661,6 +1972,8 @@ class _EqualizerFullScreenState extends State<_EqualizerFullScreen> {
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).primaryColor;
     final langProvider = context.watch<LanguageProvider>();
+    final isSupported = context.select<SongProvider, bool>(
+        (provider) => provider.isAudioEffectsSupported);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -1697,6 +2010,15 @@ class _EqualizerFullScreenState extends State<_EqualizerFullScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
+                if (!isSupported)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      langProvider.t('eq_android_only'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white.withOpacity(0.6)),
+                    ),
+                  ),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -1720,10 +2042,12 @@ class _EqualizerFullScreenState extends State<_EqualizerFullScreen> {
                           Switch(
                             value: _isEnabled,
                             activeColor: primaryColor,
-                            onChanged: (val) {
-                              setState(() => _isEnabled = val);
-                              _saveToProvider();
-                            },
+                            onChanged: isSupported
+                                ? (val) {
+                                    setState(() => _isEnabled = val);
+                                    _saveToProvider();
+                                  }
+                                : null,
                           ),
                         ],
                       ),
@@ -1781,14 +2105,14 @@ class _EqualizerFullScreenState extends State<_EqualizerFullScreen> {
                                         min: -15,
                                         max: 15,
                                         divisions: 30,
-                                        onChanged: _isEnabled
+                                        onChanged: _isEnabled && isSupported
                                             ? (val) {
                                                 setState(() {
                                                   _values[index] = val;
                                                 });
                                               }
                                             : null,
-                                        onChangeEnd: _isEnabled
+                                        onChangeEnd: _isEnabled && isSupported
                                             ? (val) => _saveToProvider()
                                             : null,
                                       ),
@@ -1812,7 +2136,7 @@ class _EqualizerFullScreenState extends State<_EqualizerFullScreen> {
                         ),
                       ),
                       const SizedBox(height: 40),
-                      if (_isEnabled)
+                      if (_isEnabled && isSupported)
                         SizedBox(
                           width: double.infinity,
                           height: 55,
@@ -1856,6 +2180,142 @@ class _EqualizerFullScreenState extends State<_EqualizerFullScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PremiumThemePreview extends StatelessWidget {
+  const _PremiumThemePreview({
+    required this.name,
+    required this.colors,
+    required this.onTap,
+    required this.isLocked,
+  });
+
+  final String name;
+  final List<Color> colors;
+  final VoidCallback onTap;
+  final bool isLocked;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).primaryColor;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors,
+            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.13)),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 10,
+                right: 10,
+                bottom: 10,
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (isLocked)
+                Positioned(
+                  top: 9,
+                  right: 9,
+                  child: Icon(
+                    Icons.lock_rounded,
+                    color: accent,
+                    size: 17,
+                  ),
+                ),
+              Positioned(
+                left: 10,
+                top: 18,
+                child: const PremiumSparkles(size: 22),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PremiumSettingsTile extends StatelessWidget {
+  const _PremiumSettingsTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.isLocked,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+  final bool isLocked;
+
+  static const _instagramGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF833AB4),
+      Color(0xFFC13584),
+      Color(0xFFE1306C),
+      Color(0xFFF77737),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      onTap: onTap,
+      leading: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          gradient: _instagramGradient,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: Colors.white, size: 23),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(
+          color: Colors.grey,
+          fontSize: 12,
+        ),
+      ),
+      trailing: isLocked
+          ? Icon(
+              Icons.lock_rounded,
+              color: Theme.of(context).primaryColor,
+              size: 18,
+            )
+          : null,
     );
   }
 }

@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:muzik_app/pages/lists_page.dart';
 import 'package:muzik_app/pages/search_page.dart';
 import 'package:muzik_app/pages/trend_page.dart';
 import 'package:muzik_app/pages/downloads_page.dart';
@@ -42,6 +41,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:muzik_app/utils/responsive.dart';
+import 'package:muzik_app/widgets/premium_offer_sheet.dart';
+import 'package:muzik_app/widgets/premium_sparkles.dart';
 
 // Global Navigator Key
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -168,7 +169,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       theme: ThemeData.dark().copyWith(
         textTheme: GoogleFonts.montserratTextTheme(ThemeData.dark().textTheme),
         primaryColor: themeProvider.primaryColor,
-        scaffoldBackgroundColor: const Color(0xFF121212),
+        scaffoldBackgroundColor: themeProvider.backgroundColor,
         colorScheme: ColorScheme.dark(
           primary: themeProvider.primaryColor,
           secondary: themeProvider.primaryColor,
@@ -267,8 +268,16 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Uygulama ayarlardan geri döndüğünde (Resumed) tetiklenir
-    if (state == AppLifecycleState.resumed && _isDialogShowing) {
-      _checkPermissionsStatus();
+    if (state == AppLifecycleState.resumed) {
+      if (_isDialogShowing) {
+        _checkPermissionsStatus();
+      }
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        unawaited(
+          context.read<SongProvider>().refreshPremiumSubscriptionStatus(),
+        );
+      }
     }
   }
 
@@ -480,10 +489,9 @@ class MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedIndex = widget.initialIndex;
+    _selectedIndex = widget.initialIndex == 4 ? 3 : widget.initialIndex;
 
     _scrollControllers = [
-      ScrollController(),
       ScrollController(),
       ScrollController(),
       ScrollController(),
@@ -505,10 +513,6 @@ class MainScreenState extends State<MainScreen> {
       ),
       PrimaryScrollController(
         controller: _scrollControllers[3],
-        child: const ListelerPage(),
-      ),
-      PrimaryScrollController(
-        controller: _scrollControllers[4],
         child: const ProfilePage(),
       ),
     ];
@@ -556,10 +560,17 @@ class MainScreenState extends State<MainScreen> {
 
   void _onItemTapped(int index) {
     debugPrint('BottomNav tapped: $index');
-    if (_selectedIndex == index) {
+    final hasPremiumAccess = context.read<SongProvider>().hasPremiumAccess;
+    if (!hasPremiumAccess && index == 3) {
+      PremiumOfferSheet.show(context);
+      return;
+    }
+
+    final pageIndex = !hasPremiumAccess && index == 4 ? 3 : index;
+    if (_selectedIndex == pageIndex) {
       // Sayfa zaten aktifse pürüzsüz bir şekilde en tepeye kaydır
-      if (_scrollControllers[index].hasClients) {
-        _scrollControllers[index].animateTo(
+      if (_scrollControllers[pageIndex].hasClients) {
+        _scrollControllers[pageIndex].animateTo(
           0.0,
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeOutQuart,
@@ -567,7 +578,7 @@ class MainScreenState extends State<MainScreen> {
       }
     } else {
       setState(() {
-        _selectedIndex = index;
+        _selectedIndex = pageIndex;
       });
     }
   }
@@ -780,6 +791,9 @@ class MainScreenState extends State<MainScreen> {
     final hasConnection = context.select<SongProvider, bool>(
       (p) => p.hasConnection,
     );
+    final hasPremiumAccess = context.select<SongProvider, bool>(
+      (p) => p.hasPremiumAccess,
+    );
     final langProvider = context.watch<LanguageProvider>();
 
     // Eğer bağlantı yoksa YALNIZCA bu ekranı göster
@@ -870,7 +884,7 @@ class MainScreenState extends State<MainScreen> {
                                 borderRadius: BorderRadius.circular(100),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
+                                    color: Colors.black.withOpacity(0.1),
                                     blurRadius: 20,
                                     offset: const Offset(0, 10),
                                   ),
@@ -880,7 +894,7 @@ class MainScreenState extends State<MainScreen> {
                                 borderRadius: BorderRadius.circular(100),
                                 child: BackdropFilter(
                                   filter:
-                                      ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                                      ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 2, vertical: 2),
@@ -893,9 +907,15 @@ class MainScreenState extends State<MainScreen> {
                                       borderRadius: BorderRadius.circular(100),
                                     ),
                                     child: Row(
-                                      children: List.generate(5, (index) {
-                                        final isSelected =
-                                            _selectedIndex == index;
+                                      children: List.generate(
+                                          hasPremiumAccess ? 4 : 5, (index) {
+                                        final isProfileItem = hasPremiumAccess
+                                            ? index == 3
+                                            : index == 4;
+                                        final isSelected = isProfileItem
+                                            ? _selectedIndex == 3
+                                            : index < 3 &&
+                                                _selectedIndex == index;
 
                                         String iconStr;
                                         if (index == 0) {
@@ -907,8 +927,6 @@ class MainScreenState extends State<MainScreen> {
                                         } else if (index == 2) {
                                           iconStr =
                                               CustomIcons.downloadingRounded;
-                                        } else if (index == 3) {
-                                          iconStr = CustomIcons.library;
                                         } else {
                                           iconStr = '';
                                         }
@@ -921,7 +939,7 @@ class MainScreenState extends State<MainScreen> {
                                               duration: const Duration(
                                                   milliseconds: 300),
                                               curve: Curves.easeOutQuint,
-                                              height: 44,
+                                              height: 48,
                                               decoration: BoxDecoration(
                                                 color: isSelected
                                                     ? Colors.white
@@ -931,10 +949,10 @@ class MainScreenState extends State<MainScreen> {
                                                     BorderRadius.circular(50),
                                               ),
                                               child: Center(
-                                                child: index == 4
+                                                child: isProfileItem
                                                     ? Container(
-                                                        width: 30,
-                                                        height: 30,
+                                                        width: 24,
+                                                        height: 24,
                                                         padding: isSelected
                                                             ? const EdgeInsets
                                                                 .all(2)
@@ -947,7 +965,7 @@ class MainScreenState extends State<MainScreen> {
                                                               ? Border.all(
                                                                   color:
                                                                       primaryColor,
-                                                                  width: 2,
+                                                                  width: 1,
                                                                 )
                                                               : null,
                                                         ),
@@ -1013,15 +1031,22 @@ class MainScreenState extends State<MainScreen> {
                                                                     ),
                                                         ),
                                                       )
-                                                    : CustomIcons.svgIcon(
-                                                        iconStr,
-                                                        color: isSelected
-                                                            ? primaryColor
-                                                            : Colors.white
-                                                                .withOpacity(
-                                                                    0.4),
-                                                        size: 28,
-                                                      ),
+                                                    : !hasPremiumAccess &&
+                                                            index == 3
+                                                        ? const PremiumSparkles(
+                                                            size: 25,
+                                                          )
+                                                        : CustomIcons.svgIcon(
+                                                            iconStr,
+                                                            color: isSelected
+                                                                ? primaryColor
+                                                                : Colors.white
+                                                                    .withOpacity(
+                                                                        0.4),
+                                                            size: isSelected
+                                                                ? 28
+                                                                : 24,
+                                                          ),
                                               ),
                                             ),
                                           ),
