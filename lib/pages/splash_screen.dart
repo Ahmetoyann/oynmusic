@@ -181,7 +181,7 @@ class _SplashScreenState extends State<SplashScreen>
                 child: FadeTransition(
                   opacity: _textOpacityAnimation,
                   child: Text(
-                    "OYN Music",
+                    "Hive",
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.w900,

@@ -8,6 +8,6 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: SplashScreen()),
     );
-    expect(find.text('OYN Music'), findsOneWidget);
+    expect(find.text('Hive'), findsOneWidget);
   });
 }

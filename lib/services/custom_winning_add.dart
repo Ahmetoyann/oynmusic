@@ -27,7 +27,7 @@ class CustomWinningAd {
       ? ''
       : (Platform.isAndroid
           ? 'ca-app-pub-7993140773979821/7182113331'
-          : 'ca-app-pub-7993140773979821/7182113331');
+          : 'ca-app-pub-7993140773979821/3258616823');
 
   void loadAd() {
     RewardedAd.load(

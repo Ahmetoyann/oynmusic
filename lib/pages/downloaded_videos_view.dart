@@ -520,7 +520,7 @@ class DownloadedVideosView extends StatelessWidget {
                                 Share.shareXFiles(
                                   shareFiles,
                                   text:
-                                      'OYN Müzik\'te bu videoyu izle: $title - $artist\n\nUygulamayı indir: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music',
+                                      'Hive\'da bu videoyu izle: $title - $artist\n\nUygulamayı indir: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music',
                                 );
                               },
                             ),

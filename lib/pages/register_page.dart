@@ -410,7 +410,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  "OYN Music",
+                                  "Hive",
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w900,

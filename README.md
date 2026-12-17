@@ -1,4 +1,4 @@
-# OYN Music
+# Hive
 
 Müzik dinleyip keşfedebileceğiniz, modern ve kullanıcı dostu bir müzik çalar uygulaması.
 

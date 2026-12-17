@@ -1598,7 +1598,7 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Future<void> _shareSong(Song song) async {
     final shareText = '${song.title} - ${song.artist}\n\n'
-        'OYN Müzik\'te dinle: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music';
+        'Hive\'da dinle: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music';
 
     try {
       String? imagePath;

@@ -1560,7 +1560,7 @@ class SongProvider with ChangeNotifier {
             _audioHandler, // Yeni bir tane üretmek yerine halihazırda anında oluşturduğumuz objeyi veriyoruz
         config: const AudioServiceConfig(
           androidNotificationChannelId: 'com.ahmed.oyn_music.channel.audio',
-          androidNotificationChannelName: 'OYN Music',
+          androidNotificationChannelName: 'Hive',
           androidNotificationOngoing: true,
           androidStopForegroundOnPause: true,
           androidNotificationIcon: 'mipmap/ic_launcher',
@@ -4355,7 +4355,7 @@ class SongProvider with ChangeNotifier {
 
     return MediaItem(
       id: song.id,
-      album: 'OYN Music',
+      album: 'Hive',
       title: song.title,
       artist: song.artist,
       artUri: artUri,

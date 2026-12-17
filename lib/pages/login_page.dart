@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
         ),
         SizedBox(height: isTablet ? 24 : 28),
         Text(
-          "OYN Music",
+          "Hive",
           style: TextStyle(
             fontSize: isTablet ? 36 : 32,
             fontWeight: FontWeight.w900,

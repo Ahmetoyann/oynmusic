@@ -80,7 +80,7 @@ class LanguageProvider with ChangeNotifier {
       'premium_reload_store': 'Check plan availability',
       'premium_sign_in_to_buy': 'Sign in to subscribe',
       'premium_account_required':
-          'Sign in with your OYN Music account to subscribe and restore access.',
+          'Sign in with your Hive account to subscribe and restore access.',
       'premium_active': 'Premium is active',
       'premium_subscription': 'Subscription',
       'premium_restore_purchases': 'Restore purchases',
@@ -92,7 +92,7 @@ class LanguageProvider with ChangeNotifier {
       'premium_billing_product_unavailable':
           'The monthly Premium plan is not available in Google Play yet.',
       'premium_billing_login_required':
-          'Sign in to your OYN Music account before purchasing.',
+          'Sign in to your Hive account before purchasing.',
       'premium_billing_purchase_failed':
           'The purchase could not be completed. Please try again.',
       'premium_billing_verification_failed':
@@ -433,7 +433,7 @@ class LanguageProvider with ChangeNotifier {
       'lyrics_and_up_next': 'Lyrics & Up Next',
       'welcome_bonus_title': 'Welcome!',
       'welcome_bonus_desc':
-          'A gift of 10 Coins has been added to your account for your first login to OYN Music. Have fun!',
+          'A gift of 10 Coins has been added to your account for your first login to Hive. Have fun!',
       'thanks': 'Thanks',
       'your_weekly_mix': 'Your Weekly Mix',
       'more_artists': '+ More artists',
@@ -459,8 +459,7 @@ class LanguageProvider with ChangeNotifier {
       'later': 'Later',
       'do_you_like_app': 'Do you like our app?',
       'help_us_improve': 'Help us improve your experience.',
-      'how_do_you_rate':
-          'How do you rate your music experience with OYN Music?',
+      'how_do_you_rate': 'How do you rate your music experience with Hive?',
       'write_your_thoughts': 'Write your thoughts here...',
       'send': 'Send',
       'rate_on_google_play': 'Rate on Google Play',
@@ -533,7 +532,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'MP4 Download: %s',
       'new_release_body': 'Check out "%s2" by %s1!',
       'evening_notif_1':
-          'Evening vibes on OYN Music! Your favorite songs are waiting. 🛋️',
+          'Evening vibes on Hive! Your favorite songs are waiting. 🛋️',
       'evening_notif_2':
           'Relieve the day\'s stress with music. Start listening now! 🍃',
       'evening_notif_3':
@@ -613,7 +612,7 @@ class LanguageProvider with ChangeNotifier {
       'premium_reload_store': 'Planı tekrar kontrol et',
       'premium_sign_in_to_buy': 'Abone olmak için giriş yap',
       'premium_account_required':
-          'Abone olmak ve erişimini geri yüklemek için OYN Music hesabına giriş yap.',
+          'Abone olmak ve erişimini geri yüklemek için Hive hesabına giriş yap.',
       'premium_active': 'Premium etkin',
       'premium_subscription': 'Abonelik',
       'premium_restore_purchases': 'Satın alımları geri yükle',
@@ -625,7 +624,7 @@ class LanguageProvider with ChangeNotifier {
       'premium_billing_product_unavailable':
           'Aylık Premium planı henüz Google Play’de kullanılamıyor.',
       'premium_billing_login_required':
-          'Satın almadan önce OYN Music hesabına giriş yap.',
+          'Satın almadan önce Hive hesabına giriş yap.',
       'premium_billing_purchase_failed':
           'Satın alma tamamlanamadı. Lütfen tekrar dene.',
       'premium_billing_verification_failed':
@@ -963,7 +962,7 @@ class LanguageProvider with ChangeNotifier {
       'lyrics_and_up_next': 'Şarkı Sözleri & Sıradakiler',
       'welcome_bonus_title': 'Hoş Geldiniz!',
       'welcome_bonus_desc':
-          'OYN Müzik\'e ilk girişinize özel 10 Jeton hediyemiz hesabınıza eklendi. İyi eğlenceler!',
+          'Hive\'e ilk girişinize özel 10 Jeton hediyemiz hesabınıza eklendi. İyi eğlenceler!',
       'thanks': 'Teşekkürler',
       'your_weekly_mix': 'Senin Haftalık Mix\'in',
       'more_artists': '+ Daha fazla sanatçı',
@@ -990,7 +989,7 @@ class LanguageProvider with ChangeNotifier {
       'later': 'Daha Sonra',
       'do_you_like_app': 'Uygulamamızı Beğendiniz mi?',
       'help_us_improve': 'Deneyiminizi geliştirmemiz için bize yardımcı olun.',
-      'how_do_you_rate': 'OYN Music ile müzik keyfinizi nasıl puanlarsınız?',
+      'how_do_you_rate': 'Hive ile müzik keyfinizi nasıl puanlarsınız?',
       'write_your_thoughts': 'Düşüncelerinizi buraya yazın...',
       'send': 'Gönder',
       'rate_on_google_play': 'Google Play\'de Değerlendir',
@@ -1065,7 +1064,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'MP4 İndirme: %s',
       'new_release_body': '%s1 sanatçısından "%s2" parçasına göz atın!',
       'evening_notif_1':
-          'Akşam keyfi OYN Music\'te! Favori şarkıların seni bekliyor. 🛋️',
+          'Akşam keyfi Hive\'te! Favori şarkıların seni bekliyor. 🛋️',
       'evening_notif_2':
           'Günün yorgunluğunu müzikle at. Hemen dinlemeye başla! 🍃',
       'evening_notif_3':
@@ -1498,7 +1497,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'Téléchargement MP4 : %s',
       'new_release_body': 'Découvrez "%s2" par %s1 !',
       'evening_notif_1':
-          'Ambiance du soir sur OYN Music ! Vos chansons préférées attendent. 🛋️',
+          'Ambiance du soir sur Hive ! Vos chansons préférées attendent. 🛋️',
       'evening_notif_2':
           'Soulagez le stress de la journée avec la musique. Écoutez maintenant ! 🍃',
       'evening_notif_3':
@@ -1931,7 +1930,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'MP4-Download: %s',
       'new_release_body': 'Schau dir "%s2" von %s1 an!',
       'evening_notif_1':
-          'Abendstimmung auf OYN Music! Deine Lieblingssongs warten. 🛋️',
+          'Abendstimmung auf Hive! Deine Lieblingssongs warten. 🛋️',
       'evening_notif_2':
           'Bau den Stress des Tages mit Musik ab. Jetzt anhören! 🍃',
       'evening_notif_3':
@@ -2363,7 +2362,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'Descarga de MP4: %s',
       'new_release_body': '¡Echa un vistazo a "%s2" de %s1!',
       'evening_notif_1':
-          '¡Ambiente nocturno en OYN Music! Tus canciones favoritas te esperan. 🛋️',
+          '¡Ambiente nocturno en Hive! Tus canciones favoritas te esperan. 🛋️',
       'evening_notif_2':
           'Alivia el estrés del día con música. ¡Escucha ahora! 🍃',
       'evening_notif_3':
@@ -2780,8 +2779,7 @@ class LanguageProvider with ChangeNotifier {
       'mp3_download_reason': 'تنزيل MP3: %s',
       'mp4_download_reason': 'تنزيل MP4: %s',
       'new_release_body': 'تفقد "%s2" من %s1!',
-      'evening_notif_1':
-          'أجواء المساء على OYN Music! أغانيك المفضلة بانتظارك. 🛋️',
+      'evening_notif_1': 'أجواء المساء على Hive! أغانيك المفضلة بانتظارك. 🛋️',
       'evening_notif_2': 'تخلص من ضغوط اليوم مع الموسيقى. استمع الآن! 🍃',
       'evening_notif_3': 'مساء الخير! تفقد المقاطع التي أعددناها لك. 🔮',
       'evening_notif_4': 'الموسيقى غذاء الروح. أغاني المساء هنا. 🌙',
@@ -3107,7 +3105,7 @@ class LanguageProvider with ChangeNotifier {
       'lyrics_and_up_next': 'Letras e a seguir',
       'welcome_bonus_title': 'Bem-vindo!',
       'welcome_bonus_desc':
-          'Um presente de 10 moedas foi adicionado à sua conta no seu primeiro login no OYN Music. Divirta-se!',
+          'Um presente de 10 moedas foi adicionado à sua conta no seu primeiro login no Hive. Divirta-se!',
       'thanks': 'Obrigado',
       'your_weekly_mix': 'Seu mix semanal',
       'more_artists': '+ Mais artistas',
@@ -3134,8 +3132,7 @@ class LanguageProvider with ChangeNotifier {
       'later': 'Mais tarde',
       'do_you_like_app': 'Você gosta do nosso aplicativo?',
       'help_us_improve': 'Ajude-nos a melhorar sua experiência.',
-      'how_do_you_rate':
-          'Como você avalia sua experiência musical com o OYN Music?',
+      'how_do_you_rate': 'Como você avalia sua experiência musical com o Hive?',
       'write_your_thoughts': 'Escreva aqui sua opinião...',
       'send': 'Enviar',
       'rate_on_google_play': 'Avalie no Google Play',
@@ -3210,7 +3207,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'Baixar MP4: %s',
       'new_release_body': 'Confira "%s2" de %s1!',
       'evening_notif_1':
-          'Vibrações noturnas na OYN Music! Suas músicas favoritas estão esperando. 🛋️',
+          'Vibrações noturnas na Hive! Suas músicas favoritas estão esperando. 🛋️',
       'evening_notif_2':
           'Alivie o estresse do dia com música. Comece a ouvir agora! 🍃',
       'evening_notif_3':
@@ -3514,8 +3511,7 @@ class LanguageProvider with ChangeNotifier {
       'wifi_required_for_download': 'ダウンロードにはWi-Fi接続が必要です。',
       'lyrics_and_up_next': '歌詞と次へ',
       'welcome_bonus_title': 'いらっしゃいませ！',
-      'welcome_bonus_desc':
-          'OYN Music への初回ログイン時に、10 コインのギフトがアカウントに追加されました。楽しむ！',
+      'welcome_bonus_desc': 'Hive への初回ログイン時に、10 コインのギフトがアカウントに追加されました。楽しむ！',
       'thanks': 'ありがとう',
       'your_weekly_mix': 'あなたのウィークリーミックス',
       'more_artists': '+ 他のアーティスト',
@@ -3541,7 +3537,7 @@ class LanguageProvider with ChangeNotifier {
       'later': '後で',
       'do_you_like_app': '私たちのアプリは気に入っていますか?',
       'help_us_improve': 'エクスペリエンスの向上にご協力ください。',
-      'how_do_you_rate': 'OYN Music での音楽体験をどう評価しますか?',
+      'how_do_you_rate': 'Hive での音楽体験をどう評価しますか?',
       'write_your_thoughts': 'ここにあなたの考えを書いてください...',
       'send': '送信',
       'rate_on_google_play': 'Google Play での評価',
@@ -3605,7 +3601,7 @@ class LanguageProvider with ChangeNotifier {
       'mp3_download_reason': 'MP3 ダウンロード: %s',
       'mp4_download_reason': 'MP4 ダウンロード: %s',
       'new_release_body': '%s1 の「%s2」をチェックしてください!',
-      'evening_notif_1': '夜の雰囲気はOYN Musicで！あなたのお気に入りの曲が待っています。 🛋️',
+      'evening_notif_1': '夜の雰囲気はHiveで！あなたのお気に入りの曲が待っています。 🛋️',
       'evening_notif_2': '一日のストレスを音楽で解消しましょう。今すぐ聴き始めてください！ 🍃',
       'evening_notif_3': 'こんばんは！私たちがあなたのために用意したミックスをチェックしてください。 🔮',
       'evening_notif_4': '音楽は心の栄養です。夜のムードソングがここにあります。 🌙',
@@ -3904,7 +3900,7 @@ class LanguageProvider with ChangeNotifier {
       'lyrics_and_up_next': '가사 및 다음 편',
       'welcome_bonus_title': '환영!',
       'welcome_bonus_desc':
-          'OYN Music에 처음 로그인하면 10코인 선물이 귀하의 계정에 추가되었습니다. 재미있게 보내세요!',
+          'Hive에 처음 로그인하면 10코인 선물이 귀하의 계정에 추가되었습니다. 재미있게 보내세요!',
       'thanks': '감사해요',
       'your_weekly_mix': '주간 믹스',
       'more_artists': '+ 더 많은 아티스트',
@@ -3930,7 +3926,7 @@ class LanguageProvider with ChangeNotifier {
       'later': '나중에',
       'do_you_like_app': '우리 앱이 마음에 드시나요?',
       'help_us_improve': '귀하의 경험을 개선할 수 있도록 도와주세요.',
-      'how_do_you_rate': 'OYN Music의 음악 경험을 어떻게 평가하시나요?',
+      'how_do_you_rate': 'Hive의 음악 경험을 어떻게 평가하시나요?',
       'write_your_thoughts': '여기에 여러분의 생각을 적어 보세요...',
       'send': '보내다',
       'rate_on_google_play': 'Google Play에서 평가하기',
@@ -3995,8 +3991,7 @@ class LanguageProvider with ChangeNotifier {
       'mp3_download_reason': 'MP3 다운로드: %s',
       'mp4_download_reason': 'MP4 다운로드: %s',
       'new_release_body': '%s1의 "%s2"를 확인하세요!',
-      'evening_notif_1':
-          'OYN Music에서 저녁 분위기를 느껴보세요! 당신이 가장 좋아하는 노래가 기다리고 있습니다. 🛋️',
+      'evening_notif_1': 'Hive에서 저녁 분위기를 느껴보세요! 당신이 가장 좋아하는 노래가 기다리고 있습니다. 🛋️',
       'evening_notif_2': '하루의 스트레스를 음악으로 풀어보세요. 지금 듣기 시작하세요! 🍃',
       'evening_notif_3': '좋은 저녁이에요! 우리가 당신을 위해 준비한 믹스를 확인해보세요. 🔮',
       'evening_notif_4': '음악은 영혼을 위한 음식이다. 저녁 분위기의 노래가 여기에 있습니다. 🌙',
@@ -4324,7 +4319,7 @@ class LanguageProvider with ChangeNotifier {
       'lyrics_and_up_next': 'Тексты песен и продолжение',
       'welcome_bonus_title': 'Добро пожаловать!',
       'welcome_bonus_desc':
-          'В вашу учетную запись добавлен подарок в размере 10 монет за первый вход в OYN Music. Веселиться!',
+          'В вашу учетную запись добавлен подарок в размере 10 монет за первый вход в Hive. Веселиться!',
       'thanks': 'Спасибо',
       'your_weekly_mix': 'Ваш еженедельный микс',
       'more_artists': '+ Больше художников',
@@ -4352,7 +4347,7 @@ class LanguageProvider with ChangeNotifier {
       'do_you_like_app': 'Вам нравится наше приложение?',
       'help_us_improve': 'Помогите нам улучшить ваш опыт.',
       'how_do_you_rate':
-          'Как вы оцениваете свои музыкальные впечатления от OYN Music?',
+          'Как вы оцениваете свои музыкальные впечатления от Hive?',
       'write_your_thoughts': 'Пишите сюда свои мысли...',
       'send': 'Отправлять',
       'rate_on_google_play': 'Оценить в Google Play',
@@ -4427,7 +4422,7 @@ class LanguageProvider with ChangeNotifier {
       'mp4_download_reason': 'Загрузка MP4: %s',
       'new_release_body': 'Посмотрите «%s2» от %s1!',
       'evening_notif_1':
-          'Вечерняя атмосфера на OYN Music! Ваши любимые песни ждут. 🛋️',
+          'Вечерняя атмосфера на Hive! Ваши любимые песни ждут. 🛋️',
       'evening_notif_2':
           'Снимите дневной стресс с помощью музыки. Начните слушать прямо сейчас! 🍃',
       'evening_notif_3':

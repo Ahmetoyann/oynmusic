@@ -1300,7 +1300,7 @@ class SongCard extends StatelessWidget {
                                       onMenuTap: () {
                                         Navigator.pop(pageContext);
                                         Share.share(
-                                          'OYN Müzik\n\n🎵 ${song.title}\n👤 ${song.artist}\n\nDinlemek için uygulamamızı indirin: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music',
+                                          'Hive\n\n🎵 ${song.title}\n👤 ${song.artist}\n\nDinlemek için uygulamamızı indirin: https://play.google.com/store/apps/details?id=com.ahmed.oyn_music',
                                         );
                                       },
                                     ),
