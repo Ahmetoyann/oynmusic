@@ -39,6 +39,12 @@ It does not store user data or purchase tokens.
 The URL is passed during the Flutter build; it is not inferred from the
 Cloudflare account or stored in the repository.
 
+This Worker must stay deployed under the name `oynmusic`. That hostname is
+`https://oynmusic.ahmedoyan101.workers.dev`, and the Android app calls
+`/verifyPlaySubscription` there. Deploying the Flutter web build, or any other
+project, onto the same Worker name replaces the verifier and deletes its
+secrets. Put the website on a different Worker name.
+
 ## Local checks
 
 Run `npm test` from this directory. The tests use generated test keys and do

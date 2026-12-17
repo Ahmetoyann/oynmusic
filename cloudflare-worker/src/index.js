@@ -276,9 +276,10 @@ async function verifyPlaySubscription(purchaseToken, firebaseUid, env) {
       subscriptionState: 'INVALID_PURCHASE_TOKEN',
     };
   }
-  if (!response.ok) {
-    throw new Error(`Google Play subscription lookup failed: ${response.status}`);
-  }
+ if (!response.ok) {
+  const errBody = await response.text();
+  throw new Error(`Google Play subscription lookup failed: ${response.status} - ${errBody}`);
+}
   const subscription = await response.json();
   const linkedUid =
     subscription.externalAccountIdentifiers?.obfuscatedExternalAccountId;
